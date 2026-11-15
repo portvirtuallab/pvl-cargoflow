@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PVL CargoFlow · Play Haulier road freight lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="assets/styles.css">
+<link rel="stylesheet" href="assets/v2.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap">
+    <div class="toprow">
+      <a class="lockup" href="#home" aria-label="PVL.ONE CargoFlow">
+        <span class="logo-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#0b2d63"/><path d="M8 21V11h6.2c2.6 0 4.3 1.5 4.3 3.8s-1.7 3.8-4.3 3.8H11.3V21z" fill="#fff"/><circle cx="23" cy="20" r="2.6" fill="#009fe3"/></svg></span>
+        <span class="wordmark">PVL<i>.</i>ONE</span>
+        <span class="div" aria-hidden="true"></span>
+        <span class="prod">CargoFlow<small data-i="by"></small></span>
+      </a>
+      <div class="tools">
+        <label class="route-pick"><span class="sr" data-i="route"></span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 15c3-6 9-4 12-10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 3"/><circle cx="4" cy="15" r="2.2" fill="currentColor"/><circle cx="16" cy="5" r="2.2" fill="currentColor"/></svg><select id="scn"></select></label>
+        <div class="sess">
+          <button type="button" id="sess-btn" class="sess-btn" aria-expanded="false" aria-controls="sess-pop"><span class="av" id="sess-av">?</span><span id="sess-lbl"></span></button>
+          <div class="sess-pop card" id="sess-pop" hidden>
+            <b data-i="sess.title"></b>
+            <label><span data-i="name"></span><input id="u-name" autocomplete="off"></label>
+            <label><span data-i="team"></span><input id="u-team" autocomplete="off"></label>
+            <label><span data-i="mail"></span><input id="u-mail" type="email" autocomplete="off"></label>
+            <label><span data-i="pin"></span><input id="u-pin" inputmode="numeric" autocomplete="off"></label>
+            <p class="small" data-i="sess.hint"></p>
+            <a class="small" href="playhaulier.html" data-i="sess.site"></a>
+          </div>
+        </div>
+        <div class="seg" role="group" aria-label="Language"><button type="button" data-lang="en">EN</button><button type="button" data-lang="es">ES</button></div>
+      </div>
+    </div>
+    <nav class="modes" aria-label="Sections" id="nav"></nav>
+  </div>
+</header>
+
+<main class="wrap" id="main">
+  <section class="view" id="v-home"></section>
+  <section class="view" id="v-academy" hidden></section>
+  <section class="view" id="v-calculator" hidden></section>
+  <section class="view" id="v-simulator" hidden></section>
+  <section class="view" id="v-missions" hidden></section>
+  <section class="view" id="v-erp" hidden></section>
+  <section class="view" id="v-trainer" hidden></section>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div class="row"><span class="wordmark">PVL<i>.</i>ONE</span><span class="by" style="color:rgba(255,255,255,.7)" data-i="by"></span></div>
+    <p data-i="footer"></p>
+    <p class="legal" data-i="legal"></p>
+  </div>
+</footer>
+
+<script src="assets/data.js"></script>
+<script src="assets/tariff.js"></script>
+<script src="assets/backend.js"></script>
+<script src="assets/i18n-en.js"></script>
+<script src="assets/i18n-es.js"></script>
+<script src="assets/quote.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
