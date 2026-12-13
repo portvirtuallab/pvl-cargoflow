@@ -55,3 +55,13 @@
   .fc-legk{grid-column:1/-1}
   .fc-how{display:none}
 }
+
+.dc-drop{margin-top:4px;padding:26px 18px;border:2px dashed var(--line);border-radius:14px;text-align:center;cursor:pointer;font:600 14px/1.45 var(--body);color:var(--muted);background:var(--panel);transition:border-color .15s,color .15s}
+.dc-drop:hover,.dc-drop:focus-visible{border-color:var(--cyan);color:var(--ink);outline:none}
+.dc-over{border-color:var(--cyan);border-style:solid;color:var(--ink)}
+.dc-busy{opacity:.6;cursor:progress}
+.dc-t{width:100%;border-collapse:collapse;margin-top:8px;font:500 13px/1.4 var(--body)}
+.dc-t td{padding:7px 8px;border-top:1px solid var(--line);vertical-align:top}
+.dc-t td:first-child{color:var(--muted);font-weight:600;width:44%}
+.dc-t input{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:9px;font:500 13px/1.3 var(--body);color:var(--ink);background:var(--surface)}
+.dc-miss{color:var(--bad);font-style:normal;font-weight:600}

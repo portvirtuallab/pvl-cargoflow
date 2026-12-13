@@ -212,8 +212,8 @@ const mmss = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 const routeName = () => `${ORIGIN.name} → ${STOPS.map(s => s.name).join(" → ")}`;
 
 /* ================= routing ================= */
-const MODES = ["home", "academy", "calculator", "fcl", "simulator", "missions", "erp", "trainer"];
-const NAVK = { home: "home", academy: "academy", calculator: "calculator", fcl: "fcl", simulator: "simulator", missions: "missions", erp: "erp", trainer: "trainer" };
+const MODES = ["home", "academy", "calculator", "fcl", "docs", "simulator", "missions", "erp", "trainer"];
+const NAVK = { home: "home", academy: "academy", calculator: "calculator", fcl: "fcl", docs: "docs", simulator: "simulator", missions: "missions", erp: "erp", trainer: "trainer" };
 let mode = MODES.includes(location.hash.slice(1)) ? location.hash.slice(1) : "home";
 function go(m) { mode = m; if (location.hash.slice(1) !== m) { try { history.replaceState(null, "", "#" + m); } catch (e) { location.hash = m; } } showMode(); }
 function showMode() {
@@ -234,6 +234,7 @@ function renderShell() {
   let n = 0;
   const IC = { home: "M3 10.5 10 4l7 6.5V17h-4.5v-4h-5v4H3z", academy: "M2 7l8-4 8 4-8 4zM5 9v4c0 1.5 2.2 3 5 3s5-1.5 5-3V9", calculator: "M5 2h10v16H5zM7.5 5h5M7.5 9h1M11.5 9h1M7.5 12h1M11.5 12h1M7.5 15h1M11.5 15h1",
     fcl: "M2 5h16v10H2zM6 5v10M10 5v10M14 5v10",
+  docs: "M5 2h7l3 3v13H5zM12 2v4h3M8 10h5M8 13h5",
     simulator: "M1 6h11v8H1zM12 9h4l3 3v2h-7zM5 16.5a1.5 1.5 0 1 0 0-.1M15 16.5a1.5 1.5 0 1 0 0-.1", missions: "M10 2l2.4 5 5.6.6-4.2 3.8 1.2 5.6L10 14.2 5 17l1.2-5.6L2 7.6 7.6 7z", erp: "M3 4h14v12H3zM3 8h14M8 8v8", trainer: "M10 3a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM4 17c0-3.3 2.7-6 6-6s6 2.7 6 6" };
   $("nav").innerHTML = MODES.map(m => { const num = m === "home" || m === "trainer" ? "" : `<span class="sq">${++n}</span>`; return `<a href="#${m}" data-mode="${m}"><svg class="nic" viewBox="0 0 20 20" aria-hidden="true"><path d="${IC[m]}"/></svg>${num}<span>${esc(t("nav." + NAVK[m]))}</span></a>`; }).join("");
 }
@@ -431,6 +432,15 @@ function calcResult() {
 }
 /* Full loads. The desk is English only, by the product owner's instruction, so its
    heading is not run through the EN/ES dictionary the rest of the lab uses. */
+function renderDocs() {
+  const el = $("v-docs"); if (!el || !window.CF_CMR) return;
+  el.innerHTML = '<div class="sec-head"><span class="eyebrow">Documents</span>' +
+    '<h2>Read the consignment note, then issue the right document</h2>' +
+    '<p class="lead">A DeCA is not a CMR turned into something else. One is Spain\'s domestic control document, the other the international consignment note, and the route decides which you need. Drop a note and see what it does and does not give you.</p></div>' +
+    '<div id="docsdesk"></div>';
+  window.CF_CMR.mount($("docsdesk"), {});
+}
+
 function renderFcl() {
   const el = $("v-fcl"); if (!el || !window.CF_FCL) return;
   el.innerHTML = '<div class="sec-head"><span class="eyebrow">Full loads</span>' +
@@ -778,7 +788,7 @@ function copyFrom(id, msgEl) {
 }
 
 /* ================= render all ================= */
-function renderAll() { renderShell(); renderHome(); renderAcademy(); renderCalculator(); renderFcl(); renderSim(); renderMissions(); renderErp(); renderTrainer(); mountAdmin(); showMode(); }
+function renderAll() { renderShell(); renderHome(); renderAcademy(); renderCalculator(); renderFcl(); renderDocs(); renderSim(); renderMissions(); renderErp(); renderTrainer(); mountAdmin(); showMode(); }
 const refreshAfterCargo = () => { renderSimDyn(); renderErp(); };
 
 /* ================= events ================= */
