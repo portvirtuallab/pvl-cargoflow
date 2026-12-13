@@ -37,3 +37,36 @@ Las hojas de trabajo ("Tú calculas") se guardan en **Worksheets** con su puntua
 - Gmail permite unos **100 correos/día** con cuenta gratuita y **1.500/día** con Google Workspace.
 - Si se cambia el código hay que crear una **nueva versión** de la implementación (Gestionar implementaciones → Editar → Nueva versión), la URL no cambia.
 - Opcional: en lugar de la pestaña `Courses`, `course()` puede leer los PIN de la hoja existente *Control Access PVL (Responses)*.
+
+## Kilómetros por carretera (Google Routes API)
+
+Opcional. Sin esto, el alumno escribe los kilómetros a mano y CargoFlow los marca como
+«introducida a mano»; todo lo demás funciona igual.
+
+1. En Google Cloud, sobre el proyecto que quieras: **habilita la Routes API** y asegúrate de que
+   el proyecto tiene **cuenta de facturación**. Cada consulta se factura.
+2. Crea una **clave de API** y restríngela a la Routes API.
+3. En el editor de Apps Script: **Configuración del proyecto → Propiedades del script → Añadir**
+   - Propiedad: `ROUTES_API_KEY`
+   - Valor: la clave
+4. Vuelve a ejecutar `setup()` para que se cree la pestaña **Routes**, o créala a mano con las
+   cabeceras `Pair · Km · Provider · Profile · Looked up · Notes`.
+5. Crea una **nueva versión** de la implementación para que el cambio de código entre en vigor.
+
+**La clave nunca va en la web.** CargoFlow se sirve desde GitHub Pages: cualquier clave puesta en
+`assets/` es pública y cualquiera podría gastar el presupuesto de rutas del curso. Por eso quien
+llama a Google es este script, y el navegador solo habla con el script.
+
+**Caché.** Cada par origen-destino consultado se guarda en la pestaña `Routes` y las siguientes
+veces sale de ahí sin volver a facturar. En clase se repiten muchísimo los mismos pares, así que
+la caché es lo que mantiene el coste bajo. Para forzar una consulta nueva, borra esa fila.
+
+**Perfil de camión: no disponible aquí.** La Routes API tiene modo `TRUCK`, pero Google lo
+concede a clientes concretos y **solo en Estados Unidos continental y Japón**. Para rutas
+europeas no se puede usar. Por eso pedimos perfil de coche (`DRIVE`) y CargoFlow lo enseña
+etiquetado como *estimación didáctica*, no como enrutado real de camión.
+
+**Ambigüedad.** El país viaja siempre con el nombre del punto (`Irun, ES`) y además como
+`regionCode`, porque un nombre suelto se resuelve mal: Google resolvía «Toledo» a Ohio. Si aun
+así la dirección no encaja del todo, la respuesta trae `partialMatch` y CargoFlow avisa al alumno
+de que revise los nombres antes de enviar la oferta.

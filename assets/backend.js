@@ -45,7 +45,7 @@
       if (!B.live()) throw new Error("no-backend");
       const j = await call({ action: "distance", from, to });
       if (!(+j.km > 0)) throw new Error("no-route");
-      return { km: +j.km, provider: j.provider || "", profile: j.profile || "" };
+      return { km: +j.km, provider: j.provider || "", profile: j.profile || "", partialMatch: !!j.partialMatch };
     },
     async lookup(ref, email) {
       ref = String(ref || "").trim().toUpperCase(); email = String(email || "").trim().toLowerCase();

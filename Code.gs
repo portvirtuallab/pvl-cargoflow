@@ -22,11 +22,14 @@ const SHEETS = {
   Courses:    ['PIN', 'Institution', 'Course', 'Trainer email', 'Active (TRUE/FALSE)', 'Valid until', 'Notes'],
   Quotes:     ['Ref', 'Created', 'Status', 'PIN', 'Institution', 'Student', 'Team', 'Email', 'Customer company',
                'Origin', 'Destination', 'Km', 'Loading date', 'Lines', 'Pallets', 'Gross kg', 'Chargeable kg', 'LDM', 'm3',
-               'Linehaul €', 'Fuel €', 'Collection €', 'Delivery €', 'Total excl. VAT €', 'FTL alternative €', 'Tariff', 'Language', 'Source', 'Notes'],
+               'Linehaul €', 'Fuel €', 'Collection €', 'Delivery €', 'Total excl. VAT €', 'FTL alternative €', 'Tariff', 'Language', 'Source', 'Notes',
+               /* appended at the end on purpose: lookup() and toRec() read this row by position */
+               'Origin country', 'Destination country', 'Km source', 'Km profile'],
   Lines:      ['Ref', '#', 'Description', 'Pallet type', 'Pallets', 'W m', 'L m', 'H m', 'kg/pallet', 'Stackable', 'Collection', 'Delivery',
                'LDM', 'm3', 'kg LDM', 'kg volume', 'Gross kg', 'Chargeable kg', 'Basis', '€/kg linehaul', 'Linehaul €', 'Fuel €', '€/kg local', 'Collection €', 'Delivery €', 'Total €'],
   Worksheets: ['Ref', 'Created', 'PIN', 'Institution', 'Student', 'Team', 'Email', 'Steps correct', 'Steps total', 'Score %', 'Solution viewed', 'Line', 'Answers JSON'],
-  Settings:   ['Key', 'Value', 'Help']
+  Settings:   ['Key', 'Value', 'Help'],
+  Routes:     ['Pair', 'Km', 'Provider', 'Profile', 'Looked up', 'Notes']
 };
 
 /* ---------- one-time setup ---------- */
@@ -64,6 +67,7 @@ function doPost(e) {
       if (body.action === 'worksheet') return json(saveWorksheet(body));
       if (body.action === 'lookup') return json(lookup(body));
       if (body.action === 'list') return json(listCourse(body));
+      if (body.action === 'distance') return json(roadDistance(body));
       return json({ ok: false, error: 'Unknown action' });
     } finally { lock.releaseLock(); }
   } catch (err) { return json({ ok: false, error: String(err.message || err) }); }
@@ -73,6 +77,89 @@ function json(o) { return ContentService.createTextOutput(JSON.stringify(o)).set
 
 /* ---------- helpers ---------- */
 function sheet(n) { return SpreadsheetApp.getActive().getSheetByName(n); }
+
+/* ---------- road distance · Google Routes API ----------
+ * The API key lives in this script's properties, NEVER in the website: CargoFlow is served
+ * from GitHub Pages, so a key in the page would be readable by anyone, who could then spend
+ * the course's routing budget.
+ *   Apps Script editor > Project Settings > Script properties > add ROUTES_API_KEY
+ * On the Google Cloud project behind that key: enable the Routes API and attach a billing
+ * account. Restrict the key to the Routes API.
+ *
+ * Profile: the Routes API does have a TRUCK travel mode, but Google provisions it for a
+ * limited set of customers and only in the contiguous United States and Japan, so a European
+ * course cannot use it. We therefore ask for DRIVE and report the profile as 'car'; CargoFlow
+ * shows that to the student as a teaching estimate, not a real truck routing.
+ *
+ * routingPreference is TRAFFIC_UNAWARE: it ignores live traffic, so the same exercise gives
+ * the same kilometres in every class, and it is the cheapest tier.
+ *
+ * Every answer is cached in the Routes tab. A class quotes the same pairs again and again and
+ * each call is billed, so the cache is what keeps the cost down. Delete a row to force a fresh
+ * lookup. */
+const ROUTES_URL = 'https://routes.googleapis.com/directions/v2:computeRoutes';
+
+/* "Irun" alone is ambiguous — Google resolved a bare "Toledo" to Ohio — so the country
+ * travels with the name, and again as regionCode below. */
+function placeLabel_(p) {
+  const name = String((p && p.name) || '').trim();
+  const cc = String((p && p.cc) || '').trim().toUpperCase();
+  return cc ? name + ', ' + cc : name;
+}
+
+function roadDistance(b) {
+  const from = placeLabel_(b.from), to = placeLabel_(b.to);
+  if (!from || !to) return { ok: false, error: 'from-to' };
+  const pair = from + ' > ' + to, key = pair.toLowerCase();
+
+  const sh = sheet('Routes');
+  if (sh && sh.getLastRow() > 1) {
+    const rows = sh.getRange(2, 1, sh.getLastRow() - 1, 4).getValues();
+    for (let i = 0; i < rows.length; i++) {
+      if (String(rows[i][0]).trim().toLowerCase() === key && +rows[i][1] > 0) {
+        return { ok: true, km: +rows[i][1], provider: rows[i][2] || 'google-routes', profile: rows[i][3] || 'car', cached: true };
+      }
+    }
+  }
+
+  const apiKey = PropertiesService.getScriptProperties().getProperty('ROUTES_API_KEY');
+  if (!apiKey) return { ok: false, error: 'no-key' };
+
+  const payload = {
+    origin: { address: from },
+    destination: { address: to },
+    travelMode: 'DRIVE',
+    routingPreference: 'TRAFFIC_UNAWARE',
+    units: 'METRIC'
+  };
+  const cc = String((b.from && b.from.cc) || '').trim();
+  if (cc) payload.regionCode = cc.toLowerCase();
+
+  let res;
+  try {
+    res = UrlFetchApp.fetch(ROUTES_URL, {
+      method: 'post',
+      contentType: 'application/json',
+      headers: { 'X-Goog-Api-Key': apiKey, 'X-Goog-FieldMask': 'routes.distanceMeters,routes.duration,geocodingResults' },
+      payload: JSON.stringify(payload),
+      muteHttpExceptions: true
+    });
+  } catch (err) { return { ok: false, error: 'routes-unreachable' }; }
+
+  if (res.getResponseCode() !== 200) return { ok: false, error: 'routes-http-' + res.getResponseCode() };
+  let j; try { j = JSON.parse(res.getContentText()); } catch (err) { return { ok: false, error: 'routes-parse' }; }
+
+  /* No route, or an address that resolved to nothing, comes back as an empty array. */
+  const r = j.routes && j.routes[0];
+  if (!r || !(r.distanceMeters > 0)) return { ok: false, error: 'no-route' };
+
+  const g = j.geocodingResults || {};
+  const partial = !!((g.origin && g.origin.partialMatch) || (g.destination && g.destination.partialMatch));
+  const km = Math.round(r.distanceMeters / 1000);
+
+  if (sh) sh.appendRow([pair, km, 'google-routes', 'car', new Date(), partial ? 'partial address match — check the places' : '']);
+  return { ok: true, km: km, provider: 'google-routes', profile: 'car', partialMatch: partial };
+}
 function setting(k, d) { const v = sheet('Settings').getDataRange().getValues().find(r => r[0] === k); return v && v[1] !== '' ? v[1] : d; }
 function clean(s, n) { return String(s == null ? '' : s).replace(/[<>]/g, '').slice(0, n || 120); }
 function course(pin) {
@@ -101,7 +188,8 @@ function saveQuote(b) {
   const sh = sheet('Quotes'), ref = nextRef('PH', sh), now = new Date();
   sh.appendRow([ref, now, 'Quoted', c.pin, c.institution, clean(b.student, 60), clean(b.team, 40), email, clean(b.company, 80),
     clean(b.origin, 60), clean(b.destination, 60), km, clean(b.loadDate, 20), q.rows.length, q.tot.pallets, q.tot.gross, q.tot.chg, q.tot.ldm, q.tot.m3,
-    q.tot.transport, q.tot.fuel, q.tot.pickup, q.tot.delivery, q.tot.total, q.ftl ? q.ftl.total : '', cfg.id || 'custom', clean(b.lang, 2), clean(b.source, 30), clean(b.notes, 300)]);
+    q.tot.transport, q.tot.fuel, q.tot.pickup, q.tot.delivery, q.tot.total, q.ftl ? q.ftl.total : '', cfg.id || 'custom', clean(b.lang, 2), clean(b.source, 30), clean(b.notes, 300),
+    clean(b.originCc, 2), clean(b.destinationCc, 2), clean(b.kmSource, 10), clean(b.kmProfile, 10)]);
   const ls = sheet('Lines');
   q.rows.forEach((r, i) => ls.appendRow([ref, i + 1, r.line.desc, r.line.type, r.line.n, r.line.w, r.line.l, r.line.h, r.line.kg, r.line.stack, r.line.pickup, r.line.delivery,
     r.ldm, r.m3, r.kgLdm, r.kgM3, r.gross, r.chg, r.basis, r.lhRate, r.transport, r.fuel, r.loRate, r.pickup, r.delivery, r.total]));

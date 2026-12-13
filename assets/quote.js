@@ -25,6 +25,8 @@
       originRoute: "route origin", originCustom: "Other origin…", customOName: "Origin name", ccLabel: "Country",
       kmSrcL: "Distance", kmFromRoute: "from the route", kmManual: "entered by hand", kmCalc: "road distance",
       kmCalcBtn: "Calculate road km", kmCalcing: "Calculating…",
+      kmCarEst: "car profile, teaching estimate", kmNoRoute: "no road route between those two places",
+      kmPartial: "One of the places was not matched exactly. Check the names before you send the offer.",
       kmCalcOff: "Road distance is not set up for this course. Enter the kilometres by hand.",
       kmCalcErr: "Could not calculate the route ({e}). Enter the kilometres by hand.",
       freeNote: "Free origin: the stops of this route no longer apply, so the distance is yours to set.",
@@ -82,6 +84,8 @@
       originRoute: "origen de la ruta", originCustom: "Otro origen…", customOName: "Nombre del origen", ccLabel: "País",
       kmSrcL: "Distancia", kmFromRoute: "de la ruta", kmManual: "introducida a mano", kmCalc: "distancia por carretera",
       kmCalcBtn: "Calcular km por carretera", kmCalcing: "Calculando…",
+      kmCarEst: "perfil de coche, estimación didáctica", kmNoRoute: "no hay ruta por carretera entre esos dos puntos",
+      kmPartial: "Uno de los puntos no se ha reconocido con exactitud. Revisa los nombres antes de enviar la oferta.",
       kmCalcOff: "Este curso no tiene configurado el cálculo por carretera. Introduce los kilómetros a mano.",
       kmCalcErr: "No se ha podido calcular la ruta ({e}). Introduce los kilómetros a mano.",
       freeNote: "Origen libre: las paradas de esta ruta ya no sirven, así que la distancia la pones tú.",
@@ -184,7 +188,15 @@
     };
     /* Where the kilometres came from — it must travel with the offer. */
     const kmSource = () => (req.dest === -2 ? (req.kmSrc === "calc" ? "calc" : "manual") : "route");
-    const kmLabel = l => ({ route: l.kmFromRoute, calc: l.kmCalc, manual: l.kmManual })[kmSource()];
+    /* A calculated distance always says which profile produced it: the Routes API only
+       offers its truck mode in the United States and Japan, so in Europe it is a car
+       profile and the student must be told it is an estimate, not truck routing. */
+    const kmLabel = l => {
+      const s = kmSource();
+      if (s === "route") return l.kmFromRoute;
+      if (s === "manual") return l.kmManual;
+      return l.kmCalc + (req.kmProf === "car" ? " · " + l.kmCarEst : "");
+    };
 
     function render() {
       const l = L();
@@ -311,8 +323,16 @@
       m.textContent = l.kmCalcing; m.className = "small";
       try {
         const res = await B.distance({ name: a.name, cc: a.cc }, { name: b.name, cc: b.cc });
-        req.ckm = Math.max(1, Math.round(res.km)); req.kmSrc = "calc"; saveReq(); renderReq();
-      } catch (err) { m.textContent = tpl(l.kmCalcErr, { e: err.message }); m.className = "small badc"; }
+        req.ckm = Math.max(1, Math.round(res.km)); req.kmSrc = "calc";
+        req.kmProf = res.profile || ""; req.kmPartial = !!res.partialMatch;
+        saveReq(); renderReq();
+        if (req.kmPartial) { const m2 = root.querySelector("#qd-kmmsg"); if (m2) { m2.textContent = l.kmPartial; m2.className = "small badc"; } }
+      } catch (err) {
+        /* The course has no routing key configured — that is a setup state, not an error. */
+        const k = err.message === "no-key" || err.message === "no-backend";
+        m.textContent = k ? l.kmCalcOff : tpl(l.kmCalcErr, { e: err.message === "no-route" ? l.kmNoRoute : err.message });
+        m.className = "small badc";
+      }
     }
 
     async function submit() {
@@ -324,7 +344,8 @@
       if (miss.length) { msg.textContent = tpl(l.need, { f: miss.join(", ") }); msg.className = "small qd-msg badc"; return; }
       const d = d0, or = orig(), cfg = tariff(), q = T.quote(req.lines, d.km, cfg);
       const payload = { pin: w.pin, student: w.student, team: w.team, email: w.email, company: req.company,
-        origin: or.name, originCc: or.cc, destination: d.name, destinationCc: d.cc, km: d.km, kmSource: kmSource(),
+        origin: or.name, originCc: or.cc, destination: d.name, destinationCc: d.cc,
+        km: d.km, kmSource: kmSource(), kmProfile: kmSource() === "calc" ? (req.kmProf || "") : "",
         loadDate: req.date, lines: req.lines.map(x => T.norm(x)), lang: o.lang(), source: o.source, total: q.tot.total, tariffId: cfg.id || "custom" };
       msg.textContent = l.sending; msg.className = "small qd-msg";
       try {
