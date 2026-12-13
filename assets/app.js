@@ -215,8 +215,11 @@ const mmss = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 const routeName = () => `${ORIGIN.name} → ${STOPS.map(s => s.name).join(" → ")}`;
 
 /* ================= routing ================= */
-const MODES = ["home", "academy", "calculator", "fcl", "docs", "simulator", "missions", "erp", "trainer"];
-const NAVK = { home: "home", academy: "academy", calculator: "calculator", fcl: "fcl", docs: "docs", simulator: "simulator", missions: "missions", erp: "erp", trainer: "trainer" };
+const MODES = ["home", "academy", "calculator", "fcl", "docs", "simulator", "missions", "erp", "admin"];
+/* admin is reachable at #admin but never drawn in the menu: it is the trainer's
+   page, and the panel on it is not gated in the browser. */
+const NAV = MODES.filter(m => m !== "admin");
+const NAVK = { home: "home", academy: "academy", calculator: "calculator", fcl: "fcl", docs: "docs", simulator: "simulator", missions: "missions", erp: "erp", admin: "admin" };
 let mode = MODES.includes(location.hash.slice(1)) ? location.hash.slice(1) : "home";
 function go(m) { mode = m; if (location.hash.slice(1) !== m) { try { history.replaceState(null, "", "#" + m); } catch (e) { location.hash = m; } } showMode(); }
 function showMode() {
@@ -238,8 +241,8 @@ function renderShell() {
   const IC = { home: "M3 10.5 10 4l7 6.5V17h-4.5v-4h-5v4H3z", academy: "M2 7l8-4 8 4-8 4zM5 9v4c0 1.5 2.2 3 5 3s5-1.5 5-3V9", calculator: "M5 2h10v16H5zM7.5 5h5M7.5 9h1M11.5 9h1M7.5 12h1M11.5 12h1M7.5 15h1M11.5 15h1",
     fcl: "M2 5h16v10H2zM6 5v10M10 5v10M14 5v10",
   docs: "M5 2h7l3 3v13H5zM12 2v4h3M8 10h5M8 13h5",
-    simulator: "M1 6h11v8H1zM12 9h4l3 3v2h-7zM5 16.5a1.5 1.5 0 1 0 0-.1M15 16.5a1.5 1.5 0 1 0 0-.1", missions: "M10 2l2.4 5 5.6.6-4.2 3.8 1.2 5.6L10 14.2 5 17l1.2-5.6L2 7.6 7.6 7z", erp: "M3 4h14v12H3zM3 8h14M8 8v8", trainer: "M10 3a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM4 17c0-3.3 2.7-6 6-6s6 2.7 6 6" };
-  $("nav").innerHTML = MODES.map(m => { const num = m === "home" || m === "trainer" ? "" : `<span class="sq">${++n}</span>`; return `<a href="#${m}" data-mode="${m}"><svg class="nic" viewBox="0 0 20 20" aria-hidden="true"><path d="${IC[m]}"/></svg>${num}<span>${esc(t("nav." + NAVK[m]))}</span></a>`; }).join("");
+    simulator: "M1 6h11v8H1zM12 9h4l3 3v2h-7zM5 16.5a1.5 1.5 0 1 0 0-.1M15 16.5a1.5 1.5 0 1 0 0-.1", missions: "M10 2l2.4 5 5.6.6-4.2 3.8 1.2 5.6L10 14.2 5 17l1.2-5.6L2 7.6 7.6 7z", erp: "M3 4h14v12H3zM3 8h14M8 8v8", admin: "M10 3a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM4 17c0-3.3 2.7-6 6-6s6 2.7 6 6" };
+  $("nav").innerHTML = NAV.map(m => { const num = m === "home" ? "" : `<span class="sq">${++n}</span>`; return `<a href="#${m}" data-mode="${m}"><svg class="nic" viewBox="0 0 20 20" aria-hidden="true"><path d="${IC[m]}"/></svg>${num}<span>${esc(t("nav." + NAVK[m]))}</span></a>`; }).join("");
 }
 
 function sessLabel() {
@@ -296,7 +299,7 @@ function renderHome() {
   </section>
   <section class="section">
     <div class="sec-head"><span class="eyebrow">${esc(H.insideEyebrow)}</span><h2>${esc(H.insideTitle)}</h2></div>
-    <div class="grid3">${H.inside.map(([a, b], i) => `<a class="gcard gc${i % 4}" href="#${["academy", "calculator", "simulator", "missions", "erp", "trainer"][i]}" style="text-decoration:none"><span class="code">${["ACD", "CAL", "SIM", "MIS", "ERP", "TOT"][i]}</span><h3>${esc(a)}</h3><p>${esc(b)}</p></a>`).join("")}</div>
+    <div class="grid3">${H.inside.map(([a, b], i) => `<a class="gcard gc${i % 4}" href="#${["academy", "calculator", "fcl", "docs", "simulator", "missions", "erp"][i]}" style="text-decoration:none"><span class="code">${["ACD", "CAL", "FCL", "DOC", "SIM", "MIS", "ERP"][i]}</span><h3>${esc(a)}</h3><p>${esc(b)}</p></a>`).join("")}</div>
   </section>
   <section class="section card big">
     <div class="figs">${H.figures.map(([a, b]) => `<div class="fig"><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join("")}</div>
@@ -765,25 +768,15 @@ function renderErp() {
       <div class="deck">${E.deck.map(([a, b], i) => `<div class="card"><span class="eyebrow">#${i + 1}</span><h3>${esc(a)}</h3><p class="small">${esc(b)}</p></div>`).join("")}</div></div>`;
 }
 
-/* ================= trainer ================= */
-function renderTrainer() {
-  const T = t("trainer");
-  const tbl = rows => `<div class="tbl-wrap"><table><tbody>${rows.map(([a, b]) => `<tr><td style="white-space:nowrap;color:var(--muted);font-weight:600">${esc(a)}</td><td>${esc(b)}</td></tr>`).join("")}</tbody></table></div>`;
-  $("v-trainer").innerHTML = `<div id="qadmin" class="section-tight"></div><div class="sec-head" style="margin-top:44px"><span class="eyebrow">${esc(T.eyebrow)}</span><h2>${esc(T.title)}</h2><p class="lead">${esc(T.lead)}</p></div>
-  <div class="stack">
-    <div class="card"><h3>${esc(T.outcomes)}</h3><ol class="steps" style="margin-top:12px">${T.out.map(x => `<li><span>${esc(x)}</span></li>`).join("")}</ol></div>
-    <div class="grid2"><div class="card"><span class="eyebrow">${esc(T.plans)}</span><h3 style="margin:6px 0 10px">${esc(T.plan90)}</h3>${tbl(T.p90.map(([a, b]) => [a + "'", b]))}</div>
-      <div class="card"><span class="eyebrow">${esc(T.plans)}</span><h3 style="margin:6px 0 10px">${esc(T.planTerm)}</h3>${tbl(T.pTerm)}</div></div>
-    <div class="card"><h3>${esc(T.rubric)}</h3><div class="tbl-wrap" style="margin-top:10px"><table style="min-width:640px"><thead><tr>${T.rubricHead.map(h => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${T.rub.map(r => `<tr>${r.map((c, i) => i ? `<td>${esc(c)}</td>` : `<td><strong>${esc(c)}</strong></td>`).join("")}</tr>`).join("")}</tbody></table></div></div>
-    <div class="grid2">
-      <div class="card"><h3>${esc(T.adapt)}</h3><ul class="prose-list" style="margin-top:10px">${T.adaptList.map(x => `<li>${x}</li>`).join("")}</ul></div>
-      <div class="card"><h3>${esc(T.share)}</h3><p class="small" style="margin:4px 0 10px">${esc(T.importHint)}</p>
-        <div class="row" style="margin-bottom:8px"><button class="btn sm" type="button" id="expBtn">${esc(T.exportBtn)}</button><label class="btn sm" style="flex-direction:row;color:var(--ink)">${esc(T.importBtn)} (.json)<input type="file" id="impFile" accept="application/json,.json" hidden></label></div>
-        <textarea id="impTxt" spellcheck="false" aria-label="JSON"></textarea><div class="row" style="margin-top:8px"><button class="btn primary sm" type="button" id="impBtn">${esc(T.importBtn)}</button><span class="small" id="impMsg" aria-live="polite"></span></div></div>
-    </div>
-    <div class="grid2"><div class="card"><h3>${esc(T.model)}</h3><ul class="prose-list" style="margin-top:10px">${T.modelList.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
-      <div class="card"><h3>${esc(T.glossT)}</h3><div class="tbl-wrap" style="margin-top:10px"><table><thead><tr><th>English</th><th>Español</th></tr></thead><tbody>${T.gloss.map(([a, b]) => `<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join("")}</tbody></table></div></div></div>
-  </div>`;
+/* ================= course settings (trainers) ================= */
+function renderAdmin() {
+  const T = t("admin"), el = $("v-admin"); if (!el) return;
+  el.innerHTML = `<div class="sec-head"><span class="eyebrow">${esc(T.eyebrow)}</span><h2>${esc(T.title)}</h2><p class="lead">${esc(T.lead)}</p></div>
+  <div id="qadmin" class="section-tight"></div>
+  <div class="card" style="margin-top:28px"><h3>${esc(T.share)}</h3><p class="small" style="margin:4px 0 10px">${esc(T.importHint)}</p>
+    <div class="row" style="margin-bottom:8px"><button class="btn sm" type="button" id="expBtn">${esc(T.exportBtn)}</button><label class="btn sm" style="flex-direction:row;color:var(--ink)">${esc(T.importBtn)} (.json)<input type="file" id="impFile" accept="application/json,.json" hidden></label></div>
+    <textarea id="impTxt" spellcheck="false" aria-label="JSON"></textarea>
+    <div class="row" style="margin-top:8px"><button class="btn primary sm" type="button" id="impBtn">${esc(T.importBtn)}</button><span class="small" id="impMsg" aria-live="polite"></span></div></div>`;
 }
 function mountAdmin() { if ($("qadmin")) window.CF_QUOTE.mountAdmin($("qadmin"), { lang: () => lang, onTariff: () => {} }); }
 function exportRoute() {
@@ -801,8 +794,8 @@ function importRoute(txt) {
     const clean = { id: String(r.id || "custom").slice(0, 40), origin: [orig[0].slice(0, 40), String(orig[1] || "ES").slice(0, 2).toUpperCase()], stops, rates: r.rates ? r.rates.map(a => a.map(Number)) : undefined,
       clients: Array.isArray(r.clients) ? r.clients.map(x => String(x).slice(0, 50)) : [], offerClients: Array.isArray(r.offerClients) ? r.offerClients.map(x => String(x).slice(0, 50)) : [] };
     routes.push(clean); sset("routes", routes.slice(D.routes.length)); loadRoute(routes.length - 1); sset("route", rIdx); mission = null;
-    renderAll(); $("impMsg").textContent = t("trainer.importOk");
-  } catch (e) { msg.textContent = t("trainer.importErr", { e: e.message }); }
+    renderAll(); $("impMsg").textContent = t("admin.importOk");
+  } catch (e) { msg.textContent = t("admin.importErr", { e: e.message }); }
 }
 
 /* ================= copy ================= */
@@ -813,7 +806,7 @@ function copyFrom(id, msgEl) {
 }
 
 /* ================= render all ================= */
-function renderAll() { renderShell(); renderHome(); renderAcademy(); renderCalculator(); renderFcl(); renderDocs(); renderSim(); renderMissions(); renderErp(); renderTrainer(); mountAdmin(); showMode(); }
+function renderAll() { renderShell(); renderHome(); renderAcademy(); renderCalculator(); renderFcl(); renderDocs(); renderSim(); renderMissions(); renderErp(); renderAdmin(); mountAdmin(); showMode(); }
 const refreshAfterCargo = () => { renderSimDyn(); renderErp(); };
 
 /* ================= events ================= */

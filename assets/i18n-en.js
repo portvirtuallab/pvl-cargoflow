@@ -4,7 +4,7 @@ window.CF_I18N.en = {
   langName: "English",
   by: "By Escola Europea",
   module: "Haulier",
-  nav: { home: "Overview", academy: "Academy", calculator: "Quote desk", fcl: "Full loads", docs: "Documents", simulator: "Load & run", missions: "Missions", erp: "Click & Cargo", trainer: "Trainers" },
+  nav: { home: "Overview", academy: "Academy", calculator: "Quote desk", fcl: "Full loads", docs: "Documents", simulator: "Load & run", missions: "Missions", erp: "Click & Cargo", admin: "Course settings" },
   name: "Your name", team: "Team", mail: "Email", pin: "Course PIN",
   sess: { sign: "Sign in to your course", title: "Your session", hint: "Used on quotations, missions and reports. Stored only in this browser.", site: "Play Haulier website" },
   promo: { eyebrow: "New in v2", title: "A real quotation desk, connected to the classroom", lead: "Students quote several consignments at once, see why each one pays by metres, volume or weight, check that the shipment fits the trailer and send the request. It is saved in the course database and arrives by email, with the trainer in copy.", a: "Open the quote desk", b: "Visit the Play Haulier website", pts: ["Multi-consignment groupage", "Worksheet: you calculate", "Database + email", "Editable tariff for any centre"] }, route: "Route", equipment: "Equipment",
@@ -30,10 +30,11 @@ window.CF_I18N.en = {
     inside: [
       ["Academy", "10 units, worked examples and 30 quick checks, from chargeable weight to VAT on transport services."],
       ["Quote desk", "Multi-consignment groupage quotation sent to the course database and emailed, a 12-step worksheet and the LTL vs FTL comparison."],
+      ["Full loads", "A whole trailer or container between our centres: route, customs and the price built up leg by leg."],
+      ["Documents", "Drop the consignment note, see what it does and does not carry, and issue the document the route actually needs."],
       ["Load & run", "Top and side view of the load, axle loads, driving-time planner, trip economics and invoices."],
       ["Missions", "Eight scored missions with a timer and a report for the trainer."],
-      ["Click & Cargo workbook", "Eight activities that move the same operation into the ERP: offer, shipment, CMR, invoices, incidents."],
-      ["For trainers", "Learning outcomes, session plans for a full term, assessment rubric and editable routes."]
+      ["Click & Cargo workbook", "Eight activities that move the same operation into the ERP: offer, shipment, CMR, invoices, incidents."]
     ],
     whoEyebrow: "Who it is for", whoTitle: "Built with teachers of the PVL network",
     who: [
@@ -309,50 +310,16 @@ window.CF_I18N.en = {
     ]
   },
 
-  /* ---------------- trainer ---------------- */
-  trainer: {
-    eyebrow: "For trainers", title: "Teach road freight with PVL",
-    lead: "CargoFlow works in any centre: pick a route or build your own, teach with the Academy, practise in the simulator, assess with missions and close the loop in Click & Cargo.",
-    outcomes: "Learning outcomes", out: [
-      "Explain the difference between FTL, part load and groupage, and how groupage freight is charged.",
-      "Calculate gross, volumetric and loading-metre weight and determine the chargeable weight.",
-      "Choose suitable equipment and check floor positions, stacking height and payload.",
-      "Price a consignment with banded rates, minimum charge and fuel surcharge, and compare LTL with FTL.",
-      "Plan a loading sequence that respects unloading order, legal axle loads and load securing.",
-      "Plan a trip within the driving-time rules and promise a realistic ETA.",
-      "Apply the CMR Convention: consignment note, reservations and carrier liability.",
-      "Issue invoices with the correct VAT treatment and evaluate the margin of a trip.",
-      "Record a road groupage operation in an ERP from offer to invoice."],
-    plans: "Session plans", plan90: "One session · 90 minutes", planTerm: "A full term · 8 sessions of 2 hours",
-    p90: [["0–15", "Units 1–3 in pairs. Use the chargeable-weight explorer."], ["15–30", "Haulier calculator: each pair quotes one consignment, LTL and FTL."], ["30–50", "Missions: Unload without reshuffling and Save the drive axle."], ["50–75", "Missions: Price check and Full and legal."], ["75–90", "Debrief with the mission reports."]],
-    pTerm: [["1", "Units 1–2. Calculator: first quotations."], ["2", "Units 3–4. Mission Container or trailer? Click & Cargo activity 1 (offer)."], ["3", "Unit 5. Simulator: load plan and axles. Missions Unload without reshuffling and Save the drive axle."], ["4", "Unit 6. CMR data sheet. Click & Cargo activities 2–4 (parties, shipment, CMR)."], ["5", "Units 7–8. Trip planner. Mission Promise a real ETA. Click & Cargo activity 5."], ["6", "Unit 9. Missions Full and legal and Best trip of the week."], ["7", "Unit 10, with the Financial Management team. Mission Invoice it right. Click & Cargo activities 6–7."], ["8", "Incident deck and activity 8. Final assessment with the rubric."]],
-    rubric: "Assessment rubric", rubricHead: ["Criterion", "Developing", "Competent", "Excellent"],
-    rub: [
-      ["Pricing", "Uses gross weight only", "Applies chargeable weight and the right band", "Compares LTL and FTL and justifies the choice"],
-      ["Loading", "Load fits but blocks deliveries", "Correct order and legal axles", "Also optimises fill rate and margin"],
-      ["Trip planning", "ETA ignores driving rules", "ETA respects breaks and rests", "Plans alternatives when an ETA cannot be met"],
-      ["Documents", "CMR incomplete", "CMR complete and consistent with the shipment", "Handles reservations and claims correctly"],
-      ["Finance", "Wrong VAT treatment", "Correct invoices and due dates", "Explains margin deviations with data"]],
-    adapt: "Adapt it to your centre", adaptList: [
-      "In <em>Load & run</em>, open <strong>Edit route and rates</strong> to change stops, kilometres and rates for your market.",
-      "Use the buttons below to export the current route as JSON, share it with other trainers, or import one.",
-      "To make a route permanent for everyone, add it to <code>assets/data.js</code> in the repository.",
-      "Students type their name and team/PIN at the top; it appears in every mission report."],
-    share: "Share a route", exportBtn: "Copy route as JSON", importBtn: "Import route", importHint: "Paste a route exported from CargoFlow, or choose a .json file.", importOk: "Route imported and selected.", importErr: "That JSON is not a valid CargoFlow route: {e}",
-    model: "Model assumptions", modelList: [
-      "Pricing LDM = pallet area ÷ 2.4 m. Physical floor use depends on the equipment (positions per pallet type).",
-      "Stacking: two layers when 2 × pallet height ≤ internal height of the equipment.",
-      "Axle loads: two-support beam. On semi-trailers 80 % of the kingpin load goes to the drive axle. Tare weights are typical values.",
-      "Trip cost = km to the furthest stop × €/km + 35 € per extra stop. No empty return, tolls or waiting time.",
-      "Trip planner: constant average speed, 1 h loading, 45 min per delivery, 45 min break every 4.5 h driving, 11 h rest after 9 h driving."],
-    glossT: "Glossary", gloss: [
-      ["Groupage / LTL", "Grupaje / carga fraccionada"], ["FTL (full truck load)", "Carga completa"], ["Part load", "Carga parcial"], ["Chargeable weight", "Peso tasable"],
-      ["Volumetric weight", "Peso volumétrico"], ["Loading metre (LDM)", "Metro lineal"], ["Stackable", "Remontable"], ["Curtainsider / tautliner", "Lona / tautliner"],
-      ["Kingpin", "Pivote / quinta rueda"], ["Axle group", "Grupo de ejes"], ["Drive axle", "Eje motor"], ["Fuel surcharge", "Recargo por gasóleo"],
-      ["Load board", "Bolsa de cargas"], ["Consignment note (CMR)", "Carta de porte (CMR)"], ["Reservation", "Reserva"], ["Cabotage", "Cabotaje"],
-      ["Daily rest", "Descanso diario"], ["Reverse charge", "Inversión del sujeto pasivo"], ["Freight prepaid / collect", "Porte pagado / debido"], ["Proof of delivery (POD)", "Prueba de entrega"]]
+  /* ------------- course settings (trainers only) ------------- */
+  /* Trainers only, and deliberately not in the menu: the page holds the tariff, the
+     course database and the routes, which are tools and not reading material. */
+  admin: {
+    eyebrow: "Trainers only", title: "Course settings",
+    lead: "The tariff this centre quotes on, the course database and the routes the class runs. This page is not in the menu.",
+    share: "Routes", importHint: "Export the route you have set up to hand it to another trainer, or paste one in.",
+    exportBtn: "Export route", importBtn: "Import",
+    importOk: "Route imported and selected.", importErr: "Could not import: {e}"
   },
-
   footer: "PVL CargoFlow · Haulier module of Port Virtual Lab. Play Haulier is a simulated company that exists only in the PVL virtual port community. Rates, distances, tare weights and shippers are sample classroom data; legal figures follow EU rules in force in 2026 and must be checked against national law before real use.",
   legal: "© Escola Europea – Intermodal Transport. Port Virtual Lab® is a trademark of The Escola Europea de Short Sea Shipping AEIE. Licensed under CC BY-NC-ND 4.0."
 };
