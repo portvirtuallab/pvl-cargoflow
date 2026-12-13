@@ -75,5 +75,106 @@ window.CF_DATA = {
       stops: [["Roma", 225, "IT"], ["Firenze", 470, "IT"], ["Bologna", 575, "IT"], ["Milano", 770, "IT"]],
       clients: ["Vini Irpinia", "Ricambi Nola", "Conserve Salerno", "Cartiera Caserta", "Mobili Marcianise", "Elettronica Pomigliano"],
       offerClients: ["Elettrodomestici Acerra", "Bobine Torre Annunziata", "Tessile San Giuseppe"] }
-  ]
+  ],
+
+  /* ---- FCL · full loads, centre to centre -----------------------------------
+     Groupage is Play Forwarding's business; a whole unit moving between two of Play
+     Haulier's centres is this one. Same engine, same sheet, two different doors.
+
+     The network is hub and spoke, which is how a real groupage network is actually
+     built and what makes the distances knowable in advance. Every centre stores ONE
+     number: the road kilometres to its own country's hub. Every pair of hubs that has
+     a service stores ONE row. Any journey is then origin → its hub → destination's hub
+     → destination, and the kilometres add up without asking a routing service.
+
+     That is the whole reason this tool needs no API key: 16 centres have 120 possible
+     pairs, but only 16 spoke figures and a handful of trunks ever have to be written
+     down. (The groupage quote desk still calls the Routes API, because there the
+     student types any origin and destination they like.)
+
+     Nothing below says "customs". Whether a lane needs it follows from the two country
+     codes against `eu`, so a trainer cannot forget to tick a box. */
+  eu: ["AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "DE", "GR", "HU", "IE", "IT",
+       "LV", "LT", "LU", "MT", "NL", "PL", "PT", "RO", "SK", "SI", "ES", "SE"],
+
+  countries: [
+    { cc: "ES", name: "Spain",          hub: "bcn" },
+    { cc: "FR", name: "France",         hub: "mrs" },
+    { cc: "IT", name: "Italy",          hub: "civ" },
+    { cc: "TN", name: "Tunisia",        hub: "rad" },
+    { cc: "EG", name: "Egypt",          hub: "dam" },
+    { cc: "JO", name: "Jordan",         hub: "aqj" },
+    { cc: "LB", name: "Lebanon",        hub: "bey" },
+    { cc: "GB", name: "United Kingdom", hub: "lon" }
+  ],
+
+  /* toHub: road km from this centre to its own country's hub. The hub itself is 0.
+     role: hub · wh (own warehouse) · agent · corr (corresponsal, not our own centre).
+     toPort: hubs only — the short run between the hub city and its own terminal. */
+  centres: [
+    { id: "bcn", city: "Barcelona",     cc: "ES", role: "hub",   toHub:    0, toPort: 14 },
+    { id: "vlc", city: "Valencia",      cc: "ES", role: "wh",    toHub:  350 },
+    { id: "alg", city: "Algeciras",     cc: "ES", role: "wh",    toHub: 1080 },
+    { id: "bio", city: "Bilbao",        cc: "ES", role: "wh",    toHub:  610 },
+
+    { id: "mrs", city: "Marseille",     cc: "FR", role: "hub",   toHub:    0, toPort: 19 },
+    { id: "lyo", city: "Lyon",          cc: "FR", role: "wh",    toHub:  315 },
+    { id: "leh", city: "Le Havre",      cc: "FR", role: "wh",    toHub: 1000 },
+    { id: "bod", city: "Bordeaux",      cc: "FR", role: "wh",    toHub:  650 },
+
+    { id: "civ", city: "Civitavecchia", cc: "IT", role: "hub",   toHub:    0, toPort: 6 },
+    { id: "mil", city: "Milano",        cc: "IT", role: "wh",    toHub:  580 },
+    { id: "nap", city: "Napoli",        cc: "IT", role: "wh",    toHub:  250 },
+    { id: "gen", city: "Genova",        cc: "IT", role: "wh",    toHub:  480 },
+
+    { id: "rad", city: "Rades",         cc: "TN", role: "hub",   toHub:    0, toPort: 8 },
+    { id: "sfa", city: "Sfax",          cc: "TN", role: "agent", toHub:  270 },
+    { id: "sou", city: "Sousse",        cc: "TN", role: "agent", toHub:  145 },
+    { id: "biz", city: "Bizerte",       cc: "TN", role: "agent", toHub:   65 },
+
+    { id: "dam", city: "Damietta",      cc: "EG", role: "hub",   toHub:    0, toPort: 12 },
+    { id: "aqj", city: "Aqaba",         cc: "JO", role: "hub",   toHub:    0, toPort: 9 },
+    { id: "bey", city: "Beirut",        cc: "LB", role: "hub",   toHub:    0, toPort: 7 },
+    { id: "lon", city: "London",        cc: "GB", role: "corr",  toHub:    0, toPort: 35 }
+  ],
+
+  /* One row per pair of hubs that actually has a service. Sea rows carry the sailing
+     distance and the rate for one unit, neither of which a road routing service knows.
+     Road rows are priced per km like any other haulage. */
+  trunks: [
+    { a: "bcn", b: "mrs", mode: "road", km:  505 },
+    { a: "mrs", b: "civ", mode: "road", km:  720 },
+    { a: "bcn", b: "lon", mode: "road", km: 1490 },
+    { a: "bcn", b: "civ", mode: "sea",  nm:  389, rate:  720 },
+    { a: "bcn", b: "rad", mode: "sea",  nm:  486, rate:  980 },
+    { a: "mrs", b: "rad", mode: "sea",  nm:  450, rate:  910 },
+    { a: "civ", b: "rad", mode: "sea",  nm:  290, rate:  780 },
+    { a: "bcn", b: "dam", mode: "sea",  nm: 1180, rate: 1280 },
+    { a: "bcn", b: "bey", mode: "sea",  nm: 1620, rate: 1340 },
+    { a: "bcn", b: "aqj", mode: "sea",  nm: 1980, rate: 1520 }
+  ],
+
+  fcl: {
+    equip: [
+      { id: "c40",  L: 12.03, W: 2.35, H: 2.69, cap: { EUR: 25, AME: 21 }, payload: 26500 },
+      { id: "c20",  L:  5.90, W: 2.35, H: 2.39, cap: { EUR: 11, AME: 10 }, payload: 28000 },
+      { id: "taut", L: 13.60, W: 2.48, H: 2.65, cap: { EUR: 33, AME: 26 }, payload: 24000 }
+    ],
+    pallet: { EUR: { L: 1.20, W: 0.80, ldm: 0.4 }, AME: { L: 1.22, W: 1.02, ldm: 0.5 } },
+    /* Every figure here is the trainer's to set; these are a course's starting point. */
+    perKm: 1.55, legMin: 120, trunkMin: 450,
+    thcOrigin: 185, thcDest: 165, fuelPct: 6.5,
+    clearExport: 65, clearImport: 85, marginPct: 14.7
+  },
+
+  /* How preferential origin is claimed leaving the Union. The Euro-Med association
+     agreements use a certificate; the agreement with the United Kingdom does not,
+     origin is declared on the invoice itself. */
+  originClaim: { TN: "eur1", EG: "eur1", JO: "eur1", LB: "eur1", GB: "statement" },
+
+  playCustoms: {
+    hub:    "https://sites.google.com/playpcs.com/playcustoms/resources",
+    export: "https://sites.google.com/playpcs.com/playcustoms/resources/export",
+    import: "https://sites.google.com/playpcs.com/playcustoms/resources/import"
+  }
 };
