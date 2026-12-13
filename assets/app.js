@@ -153,6 +153,9 @@ const fitW = { eq: "cont40", tipo: "IND", h: 1.65, kg: 450, ap: false };
 const hrsW = { km: 810, speed: 70 };
 const cq = { cli: "", dest: "S3", tipo: "EUR", n: 4, h: 1.4, kg: 350, ap: false, g: 1, date: isoDay(addDays(new Date(), 2)) };
 let mission = null, answers = {}, lastReport = null;
+/* set when the consignments were pushed across from the quote desk, so Load & run
+   can say the load is the one the student just sold rather than a sample. */
+let fromQuote = false;
 
 /* ================= missions ================= */
 const MISSIONS = [
@@ -393,7 +396,7 @@ function renderCalculator() {
     compare: el => renderCompare(el),
     onToSim: (lines, di) => { const st = STOPS[di] || STOPS[STOPS.length - 1];
       lines.forEach(x => load.push({ id: ++seq, cli: x.desc || t("sim.newCli"), dest: st.id, g: 1, tipo: x.type === "IND" ? "IND" : "EUR", n: x.n, h: x.h, kg: x.kg, ap: x.stack }));
-      refreshAfterCargo(); }
+      fromQuote = true; refreshAfterCargo(); go("simulator"); }
   });
 }
 function renderCompare(host) {
@@ -533,9 +536,31 @@ function renderSim() {
 function renderMbar() {
   const S = t("sim"), el = $("mbar"); if (!el) return;
   if (!mission) {
-    el.innerHTML = `<div class="freebar"><div><h3>${esc(S.free)}</h3><p class="small">${esc(S.freeHint)}</p>
-      <div class="routebar" style="margin-top:10px"><span class="stop">${esc(ORIGIN.name)}</span>${STOPS.map((s, i) => `<span class="arrow">→</span><span class="stop"><i class="dot" style="background:var(${s.col})"></i>${i + 1} · ${esc(s.name)}</span>`).join("")}</div></div>
-      <div class="row"><label>${esc(t("equipment"))}<select id="eq-sel">${FLEET.map(f => `<option value="${f.id}" ${equipId === f.id ? "selected" : ""}>${esc(t("fleet." + f.id)[0])}</option>`).join("")}</select></label><button class="btn" type="button" id="resetBtn">${esc(S.reset)}</button></div></div>`;
+    /* Free practice told the student nothing about why they were here. The trailer
+       already knows: it fits or it does not, the axles are legal or they are not, the
+       trip pays or it does not. Those three answers are the point of this screen, so
+       they go at the top instead of being buried three tabs down. */
+    const R = plan(), V = S.verdict, empty = !load.length;
+    const worst = R.axles.reduce((w, a) => (!w || a.v / a.lim > w.v / w.lim ? a : w), null);
+    const t1 = (s, n) => String(s).split("{n}").join(n);
+    const card = (q, ok, head, detail) =>
+      `<div class="vb-c ${empty ? "na" : ok ? "ok" : "no"}"><span class="vb-q">${esc(q)}</span>
+        <strong>${esc(empty ? V.na : head)}</strong><span class="vb-d">${empty ? "" : esc(detail)}</span></div>`;
+    el.innerHTML = `<div class="freebar vb">
+      <div class="vb-head"><span class="eyebrow">${esc(V.eyebrow)}</span>
+        <p class="small">${esc(fromQuote ? V.fromQuote : V.lead)}</p></div>
+      <div class="vb-row">
+        ${card(V.fitQ, R.fits, R.fits ? V.fitOk : V.fitNo,
+          `${fmt(R.used, 2)} / ${fmt(R.eq.L, 2)} m · ${fmt(R.W)} / ${fmt(R.eq.payload)} kg`)}
+        ${card(V.axleQ, R.axOk, R.axOk ? V.axleOk : V.axleNo,
+          worst ? `${S[worst.k] || worst.k} ${fmt(worst.v / 1000, 2)} / ${fmt(worst.lim / 1000, 2)} t · ${S.gvw} ${fmt(R.gvw / 1000, 2)} / ${fmt(R.gvwLim / 1000, 2)} t` : "")}
+        ${card(V.payQ, R.margin > 0, R.margin > 0 ? V.payOk : V.payNo,
+          `${fmt(R.margin, 2)} € · ${fmt(R.pct, 1)} %`)}
+      </div>
+      ${!empty && R.blocked.length ? `<p class="vb-warn">${esc(t1(V.blocked, R.blocked.length))}</p>` : ""}
+      ${empty ? `<p class="vb-warn">${esc(V.empty)} <a href="#calculator">${esc(V.goQuote)}</a></p>` : ""}
+      <div class="routebar" style="margin-top:12px"><span class="stop">${esc(ORIGIN.name)}</span>${STOPS.map((s, i) => `<span class="arrow">→</span><span class="stop"><i class="dot" style="background:var(${s.col})"></i>${i + 1} · ${esc(s.name)}</span>`).join("")}</div>
+      <div class="row" style="margin-top:12px"><label>${esc(t("equipment"))}<select id="eq-sel">${FLEET.map(f => `<option value="${f.id}" ${equipId === f.id ? "selected" : ""}>${esc(t("fleet." + f.id)[0])}</option>`).join("")}</select></label><button class="btn" type="button" id="resetBtn">${esc(S.reset)}</button></div></div>`;
     return;
   }
   const m = mdef(mission.id), M = t("mis.list." + m.id), st = objectives(m, plan()), sc = scoreOf(m, st);

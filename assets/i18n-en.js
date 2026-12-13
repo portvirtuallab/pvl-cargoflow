@@ -218,6 +218,7 @@ window.CF_I18N.en = {
   sim: {
     eyebrow: "Load & run", title: "Plan, load and run the trip",
     free: "Free practice", freeHint: "Load, reorder and price the trip. Open Missions for scored exercises.",
+    verdict: { eyebrow: "On the trailer right now", lead: "You sold this. Three questions decide whether you can actually run it, and the trailer answers all three.", fromQuote: "These are the consignments you just quoted. Now find out whether you can carry them.", fitQ: "Does it fit?", axleQ: "Is it legal on the axles?", payQ: "Does the trip pay?", fitOk: "It fits", fitNo: "It does not fit", axleOk: "Within every limit", axleNo: "Over a limit", payOk: "It pays", payNo: "It loses money", na: "Nothing loaded", blocked: "{n} consignment(s) sit behind a later delivery: the driver has to unload them to reach the goods in front.", empty: "The trailer is empty. Add a consignment below, take one from the load board, or", goQuote: "quote a shipment and bring it across." },
     tabs: { plan: "Load plan", trip: "Trip and ETA", money: "Economics", invoices: "Invoices", docs: "CMR data" },
     h1: "Consignments on board", h1hint: "Table order is loading order: the first row sits against the front wall, the last one by the doors. Drag rows or use ▲▼.",
     thClient: "Shipper / destination", thPal: "Pallets", thGross: "Gross kg", thChg: "Chargeable kg", thRule: "Rule", thPrice: "Freight €",

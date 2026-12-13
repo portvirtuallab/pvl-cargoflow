@@ -340,3 +340,17 @@ footer.site .wordmark{color:#fff}
 footer.site .legal{color:rgba(255,255,255,.6);font-size:12px}
 
 @media (prefers-reduced-motion:no-preference){.bar i,.progress i,.meter .track i{transition:width .35s ease}}
+
+.vb-head{margin-bottom:12px}
+.vb-row{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.vb-c{padding:12px 14px;border:1px solid var(--line);border-left-width:4px;border-radius:12px;background:var(--surface);display:flex;flex-direction:column;gap:3px}
+.vb-c.ok{border-left-color:var(--green)}
+.vb-c.no{border-left-color:var(--bad)}
+.vb-c.na{border-left-color:var(--line);opacity:.65}
+.vb-q{font:600 12px/1.2 var(--body);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.vb-c strong{font:800 17px/1.2 var(--display)}
+.vb-c.ok strong{color:var(--green)}
+.vb-c.no strong{color:var(--bad)}
+.vb-d{font:500 13px/1.35 var(--body);color:var(--muted)}
+.vb-warn{margin-top:10px;font:600 13px/1.45 var(--body);color:var(--warn)}
+.vb-warn a{color:var(--link)}
