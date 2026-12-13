@@ -4,7 +4,7 @@ window.CF_I18N.es = {
   langName: "Español",
   by: "By Escola Europea",
   module: "Haulier",
-  nav: { home: "Inicio", academy: "Academia", calculator: "Mesa de cotización", simulator: "Carga y viaje", missions: "Misiones", erp: "Click & Cargo", trainer: "Formadores" },
+  nav: { home: "Inicio", academy: "Academia", calculator: "Mesa de cotización", fcl: "Full loads", simulator: "Carga y viaje", missions: "Misiones", erp: "Click & Cargo", trainer: "Formadores" },
   name: "Tu nombre", team: "Equipo", mail: "Email", pin: "PIN del curso",
   sess: { sign: "Entra en tu curso", title: "Tu sesión", hint: "Se usa en cotizaciones, misiones e informes. Solo se guarda en este navegador.", site: "Web de Play Haulier" },
   promo: { eyebrow: "Novedad v2", title: "Una mesa de cotización real, conectada con el aula", lead: "El alumnado cotiza varias partidas a la vez, ve si cada una paga por metros, volumen o peso, comprueba que el envío cabe en el semirremolque y envía la solicitud. Se guarda en la base de datos del curso y llega por correo, con el formador en copia.", a: "Abrir la mesa de cotización", b: "Visitar la web de Play Haulier", pts: ["Grupaje multipartida", "Hoja de trabajo: tú calculas", "Base de datos + correo", "Tarifa editable para cualquier centro"] }, route: "Ruta", equipment: "Equipo",

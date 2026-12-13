@@ -4,7 +4,7 @@ window.CF_I18N.en = {
   langName: "English",
   by: "By Escola Europea",
   module: "Haulier",
-  nav: { home: "Overview", academy: "Academy", calculator: "Quote desk", simulator: "Load & run", missions: "Missions", erp: "Click & Cargo", trainer: "Trainers" },
+  nav: { home: "Overview", academy: "Academy", calculator: "Quote desk", fcl: "Full loads", simulator: "Load & run", missions: "Missions", erp: "Click & Cargo", trainer: "Trainers" },
   name: "Your name", team: "Team", mail: "Email", pin: "Course PIN",
   sess: { sign: "Sign in to your course", title: "Your session", hint: "Used on quotations, missions and reports. Stored only in this browser.", site: "Play Haulier website" },
   promo: { eyebrow: "New in v2", title: "A real quotation desk, connected to the classroom", lead: "Students quote several consignments at once, see why each one pays by metres, volume or weight, check that the shipment fits the trailer and send the request. It is saved in the course database and arrives by email, with the trainer in copy.", a: "Open the quote desk", b: "Visit the Play Haulier website", pts: ["Multi-consignment groupage", "Worksheet: you calculate", "Database + email", "Editable tariff for any centre"] }, route: "Route", equipment: "Equipment",
