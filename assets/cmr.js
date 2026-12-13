@@ -64,9 +64,13 @@
   function runs(src) {
     const out = [];
     let x = 0, y = 0, size = 0;
-    const re = /\/\w+\s+([\d.]+)\s+Tf|(-?[\d.]+)\s+(-?[\d.]+)\s+Td|(-?[\d.]+)\s+(-?[\d.]+)\s+(-?[\d.]+)\s+(-?[\d.]+)\s+(-?[\d.]+)\s+(-?[\d.]+)\s+Tm|\(((?:[^()\\]|\\.)*)\)\s*Tj|\[((?:[^\][]|\\.)*)\]\s*TJ/g;
+    /* BT resets the text matrix, so a Td inside a block is measured from the page
+       origin, not from wherever the previous block ended. Without this reset the
+       positions drift block by block and every value lands in the wrong box. */
+    const re = /\bBT\b|\/\w+\s+([\d.]+)\s+Tf|(-?[\d.]+)\s+(-?[\d.]+)\s+Td|(-?[\d.]+)\s+(-?[\d.]+)\s+(-?[\d.]+)\s+(-?[\d.]+)\s+(-?[\d.]+)\s+(-?[\d.]+)\s+Tm|\(((?:[^()\\]|\\.)*)\)\s*Tj|\[((?:[^\][]|\\.)*)\]\s*TJ/g;
     let m;
     while ((m = re.exec(src))) {
+      if (m[0] === "BT") { x = 0; y = 0; continue; }
       if (m[1] !== undefined) { size = +m[1]; continue; }
       if (m[2] !== undefined) { x += +m[2]; y += +m[3]; continue; }
       if (m[4] !== undefined) { x = +m[8]; y = +m[9]; continue; }
