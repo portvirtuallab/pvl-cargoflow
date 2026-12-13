@@ -34,6 +34,19 @@
       box.unshift(rec); set("outbox", box.slice(0, 300));
       return { ok: true, ref, demo: true, record: rec };
     },
+    /* Road distance between two points, for free origin/destination quotations.
+       The routing provider (Google Routes API or equivalent) is called BY THE APPS
+       SCRIPT, which holds the API key in Script Properties. A key shipped in this file
+       would be public: the site is served from GitHub Pages, so anyone could read it
+       and spend the course's routing budget.
+       Returns { km, provider, profile }. profile says whether a truck profile was used;
+       a car profile must be shown to the student as a teaching estimate. */
+    async distance(from, to) {
+      if (!B.live()) throw new Error("no-backend");
+      const j = await call({ action: "distance", from, to });
+      if (!(+j.km > 0)) throw new Error("no-route");
+      return { km: +j.km, provider: j.provider || "", profile: j.profile || "" };
+    },
     async lookup(ref, email) {
       ref = String(ref || "").trim().toUpperCase(); email = String(email || "").trim().toLowerCase();
       if (B.live()) return call({ action: "lookup", ref, email });

@@ -22,6 +22,13 @@
       who: "Who is asking", company: "Customer company", student: "Your name", team: "Team", email: "Email for the quotation", pin: "Course PIN",
       pinHint: "Your trainer gives you the course PIN.", route: "Route and date", origin: "Origin", dest: "Destination", custom: "Other destination…",
       customName: "Destination name", customKm: "Distance km", loadDate: "Requested loading date",
+      originRoute: "route origin", originCustom: "Other origin…", customOName: "Origin name", ccLabel: "Country",
+      kmSrcL: "Distance", kmFromRoute: "from the route", kmManual: "entered by hand", kmCalc: "road distance",
+      kmCalcBtn: "Calculate road km", kmCalcing: "Calculating…",
+      kmCalcOff: "Road distance is not set up for this course. Enter the kilometres by hand.",
+      kmCalcErr: "Could not calculate the route ({e}). Enter the kilometres by hand.",
+      freeNote: "Free origin: the stops of this route no longer apply, so the distance is yours to set.",
+      needKm: "the distance in km",
       lines: "Consignments", add: "+ Add consignment", samples: "Load 3 sample cases", clear: "Clear",
       line: "Consignment", desc: "Description", type: "Pallet", eur: "Euro 1.2 × 0.8", ind: "Industrial 1.2 × 1.0", cus: "Other size",
       n: "Pallets", w: "Width m", l: "Length m", h: "Height m", kg: "kg / pallet", stack: "Stackable", pickup: "Collection", delivery: "Delivery", remove: "Remove",
@@ -72,6 +79,13 @@
       who: "Quién solicita", company: "Empresa cliente", student: "Tu nombre", team: "Equipo", email: "Email para recibir la cotización", pin: "PIN del curso",
       pinHint: "El PIN del curso te lo da tu formador.", route: "Ruta y fecha", origin: "Origen", dest: "Destino", custom: "Otro destino…",
       customName: "Nombre del destino", customKm: "Distancia km", loadDate: "Fecha de carga solicitada",
+      originRoute: "origen de la ruta", originCustom: "Otro origen…", customOName: "Nombre del origen", ccLabel: "País",
+      kmSrcL: "Distancia", kmFromRoute: "de la ruta", kmManual: "introducida a mano", kmCalc: "distancia por carretera",
+      kmCalcBtn: "Calcular km por carretera", kmCalcing: "Calculando…",
+      kmCalcOff: "Este curso no tiene configurado el cálculo por carretera. Introduce los kilómetros a mano.",
+      kmCalcErr: "No se ha podido calcular la ruta ({e}). Introduce los kilómetros a mano.",
+      freeNote: "Origen libre: las paradas de esta ruta ya no sirven, así que la distancia la pones tú.",
+      needKm: "la distancia en km",
       lines: "Partidas", add: "+ Añadir partida", samples: "Cargar 3 casos", clear: "Vaciar",
       line: "Partida", desc: "Descripción", type: "Palé", eur: "Europeo 1,2 × 0,8", ind: "Americano 1,2 × 1,0", cus: "Otra medida",
       n: "Palés", w: "Ancho m", l: "Largo m", h: "Alto m", kg: "kg / palé", stack: "Remontable", pickup: "Recogida", delivery: "Entrega", remove: "Eliminar",
@@ -126,7 +140,13 @@
     { desc: "Canned food", type: "EUR", n: 2, w: 0.8, l: 1.2, h: 1, kg: 1000, stack: false, pickup: true, delivery: true }
   ];
   let req = get("qreq", null);
-  if (!req || !Array.isArray(req.lines)) req = { company: "", dest: -1, cname: "", ckm: 500, date: isoDay(plus(2)), lines: [blankLine(0)] };
+  if (!req || !Array.isArray(req.lines)) req = { company: "", omode: 0, oname: "", occ: "", dest: -1, cname: "", dcc: "", ckm: 500, kmSrc: "manual", date: isoDay(plus(2)), lines: [blankLine(0)] };
+  /* quotations saved before free origin/destination existed */
+  if (req.omode == null) { req.omode = 0; req.oname = ""; req.occ = ""; req.dcc = ""; req.kmSrc = "manual"; }
+  /* A free origin and a route stop cannot go together: the stop's km are measured from
+     the route's own origin. Settle it once here, and write it back, so what is stored is
+     never contradictory. (saveReq is declared further down, hence set() directly.) */
+  if (req.omode === -2 && req.dest !== -2) { req.dest = -2; set("qreq", req); }
   const who = () => ({ student: get("name", ""), team: get("team", ""), email: get("mail", ""), pin: get("pin", "") });
   const saveReq = () => set("qreq", req);
 
@@ -147,12 +167,24 @@
     let tab = o.tab, result = null, ws = { line: Object.assign({}, SAMPLES[0]), ans: {}, checked: false, sol: false, msg: "" };
 
     const stops = () => o.stops();
+    /* Origin: the route's own, or one the student types. */
+    const orig = () => {
+      if (req.omode === -2) return { name: (req.oname || "").trim() || "—", cc: req.occ || "" };
+      const or = o.origin(); return { name: or.name, cc: or.cc };
+    };
+    /* Destination. The stops of a route carry km measured FROM THAT ROUTE'S ORIGIN,
+       so as soon as the origin is a free one they stop meaning anything: force a free
+       destination too, with its own distance. */
     const dest = () => {
       const st = stops();
+      if (req.omode === -2 && req.dest !== -2) req.dest = -2;
+      if (req.dest === -2) return { name: (req.cname || "").trim() || "—", cc: req.dcc || "", km: Math.max(0, num(req.ckm, 0)) };
       if (req.dest >= 0 && req.dest < st.length) return { name: st[req.dest].name, cc: st[req.dest].cc, km: st[req.dest].km };
-      if (req.dest === -2) return { name: req.cname || "—", cc: "", km: Math.max(0, num(req.ckm, 0)) };
       const last = st[st.length - 1]; req.dest = st.length - 1; return { name: last.name, cc: last.cc, km: last.km };
     };
+    /* Where the kilometres came from — it must travel with the offer. */
+    const kmSource = () => (req.dest === -2 ? (req.kmSrc === "calc" ? "calc" : "manual") : "route");
+    const kmLabel = l => ({ route: l.kmFromRoute, calc: l.kmCalc, manual: l.kmManual })[kmSource()];
 
     function render() {
       const l = L();
@@ -188,9 +220,13 @@
             </div></fieldset>
           <fieldset class="card qd-box"><legend><span class="qd-n">2</span>${esc(l.route)}</legend>
             <div class="qd-fields">
-              <label>${esc(l.origin)}<input value="${esc(o.origin().name)}${o.origin().cc ? " (" + esc(o.origin().cc) + ")" : ""}" disabled></label>
-              <label>${esc(l.dest)}<select data-qf="dest">${st.map((s, i) => opt(i, `${s.name}${s.cc ? " (" + s.cc + ")" : ""} · ${F(o.lang()).f(s.km)} km`, req.dest)).join("")}${opt(-2, l.custom, req.dest)}</select></label>
-              ${req.dest === -2 ? `<label>${esc(l.customName)}<input data-qf="cname" value="${esc(req.cname)}"></label><label>${esc(l.customKm)}<input data-qf="ckm" type="number" min="1" max="5000" value="${esc(req.ckm)}"></label>` : ""}
+              <label>${esc(l.origin)}<select data-qf="omode">${opt(0, `${o.origin().name}${o.origin().cc ? " (" + o.origin().cc + ")" : ""} · ${l.originRoute}`, req.omode)}${opt(-2, l.originCustom, req.omode)}</select></label>
+              ${req.omode === -2 ? `<label>${esc(l.customOName)}<input data-qf="oname" value="${esc(req.oname)}" placeholder="Irun"></label><label>${esc(l.ccLabel)}<input data-qf="occ" maxlength="2" value="${esc(req.occ)}" placeholder="ES"></label>` : ""}
+              ${req.omode === -2 ? "" : `<label>${esc(l.dest)}<select data-qf="dest">${st.map((s, i) => opt(i, `${s.name}${s.cc ? " (" + s.cc + ")" : ""} · ${F(o.lang()).f(s.km)} km`, req.dest)).join("")}${opt(-2, l.custom, req.dest)}</select></label>`}
+              ${req.dest === -2 ? `<label>${esc(l.customName)}<input data-qf="cname" value="${esc(req.cname)}" placeholder="Frankfurt"></label><label>${esc(l.ccLabel)}<input data-qf="dcc" maxlength="2" value="${esc(req.dcc)}" placeholder="DE"></label>
+              <label>${esc(l.customKm)}<input data-qf="ckm" type="number" min="1" max="5000" value="${esc(req.ckm)}"><small>${esc(l.kmSrcL)}: ${esc(kmLabel(l))}</small></label>
+              <div class="span2 qd-actions"><button type="button" class="btn sm" data-qact="calckm">${esc(l.kmCalcBtn)}</button><span class="small" id="qd-kmmsg" aria-live="polite"></span></div>` : ""}
+              ${req.omode === -2 ? `<p class="small span2">${esc(l.freeNote)}</p>` : ""}
               <label>${esc(l.loadDate)}<input data-qf="date" type="date" value="${esc(req.date)}"></label>
             </div></fieldset>
           <fieldset class="card qd-box"><legend><span class="qd-n">3</span>${esc(l.lines)} <span class="qd-count">${req.lines.length}</span></legend>
@@ -231,7 +267,8 @@
       const warns = []; q.rows.forEach((r, i) => { if (r.warn.includes("height")) warns.push(tpl(l.warnH, { i: i + 1 })); if (r.warn.includes("size")) warns.push(tpl(l.warnS, { i: i + 1 })); });
       const ftlCmp = q.ftl ? (q.ftl.total < q.tot.total ? `<div class="qd-note amber">${esc(tpl(l.ftlBetter, { d: fm.eur(q.tot.total - q.ftl.total) }))}</div>` : `<p class="small">${esc(tpl(l.ltlBetter, { d: fm.eur(q.ftl.total - q.tot.total) }))}</p>`) : "";
       el.innerHTML = `
-        <div class="qd-sum-head"><span class="eyebrow">${esc(l.summary)}</span><div class="qd-route">${esc(o.origin().name)} <span>→</span> ${esc(d.name)}${d.km ? ` <em>${fm.f(d.km)} km</em>` : ""}</div></div>
+        <div class="qd-sum-head"><span class="eyebrow">${esc(l.summary)}</span><div class="qd-route">${esc(orig().name)} <span>→</span> ${esc(d.name)}${d.km ? ` <em>${fm.f(d.km)} km</em>` : ""}</div>
+          <p class="small">${esc(l.kmSrcL)}: ${esc(kmLabel(l))}</p></div>
         <div class="qd-total"><span>${esc(l.total)}</span><b>${fm.eur(q.tot.total)}</b></div>
         <div class="tbl-wrap qd-tbl"><table><thead><tr>${l.cols.map(c => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>
           ${q.rows.map((r, i) => `<tr><td>${i + 1}</td><td>${fm.f(r.ldm, 2)}</td><td>${fm.f(r.gross)}</td><td><b>${fm.f(r.chg)}</b><span class="dotb ${r.basis}" title="${esc(l.basis[r.basis])}"></span></td><td>${fm.eur(r.transport + r.fuel)}</td><td>${fm.eur(r.pickup)}</td><td>${fm.eur(r.delivery)}</td><td><b>${fm.eur(r.total)}</b></td></tr>`).join("")}
@@ -263,13 +300,31 @@
     }
     function dialog(title, html) { const dl = root.querySelector("#qd-dlg"); root.querySelector("#qd-dlg-t").textContent = title; root.querySelector("#qd-dlg-b").innerHTML = html; try { dl.showModal(); } catch (e) { dl.setAttribute("open", ""); } }
 
+    /* Road kilometres between the two free points. The routing provider's key lives in
+       the Apps Script, never in this page, so the browser only ever asks our own backend.
+       With no backend configured there is nothing to ask and the student types the km. */
+    async function calcKm() {
+      const l = L(), m = root.querySelector("#qd-kmmsg"); if (!m) return;
+      const a = orig(), b = dest();
+      if (!B.distance || !B.live()) { m.textContent = l.kmCalcOff; m.className = "small badc"; return; }
+      if (a.name === "—" || b.name === "—") { m.textContent = tpl(l.kmCalcErr, { e: l.needKm }); m.className = "small badc"; return; }
+      m.textContent = l.kmCalcing; m.className = "small";
+      try {
+        const res = await B.distance({ name: a.name, cc: a.cc }, { name: b.name, cc: b.cc });
+        req.ckm = Math.max(1, Math.round(res.km)); req.kmSrc = "calc"; saveReq(); renderReq();
+      } catch (err) { m.textContent = tpl(l.kmCalcErr, { e: err.message }); m.className = "small badc"; }
+    }
+
     async function submit() {
       const l = L(), w = who(), msg = root.querySelector("#qd-msg"), miss = [];
       if (!req.company.trim()) miss.push(l.fCompany); if (!w.student.trim()) miss.push(l.fName);
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(w.email)) miss.push(l.fEmail); if (!String(w.pin).trim()) miss.push(l.fPin);
+      const d0 = dest();
+      if (d0.km <= 0) miss.push(l.needKm);
       if (miss.length) { msg.textContent = tpl(l.need, { f: miss.join(", ") }); msg.className = "small qd-msg badc"; return; }
-      const d = dest(), cfg = tariff(), q = T.quote(req.lines, d.km, cfg);
-      const payload = { pin: w.pin, student: w.student, team: w.team, email: w.email, company: req.company, origin: o.origin().name, destination: d.name, km: d.km,
+      const d = d0, or = orig(), cfg = tariff(), q = T.quote(req.lines, d.km, cfg);
+      const payload = { pin: w.pin, student: w.student, team: w.team, email: w.email, company: req.company,
+        origin: or.name, originCc: or.cc, destination: d.name, destinationCc: d.cc, km: d.km, kmSource: kmSource(),
         loadDate: req.date, lines: req.lines.map(x => T.norm(x)), lang: o.lang(), source: o.source, total: q.tot.total, tariffId: cfg.id || "custom" };
       msg.textContent = l.sending; msg.className = "small qd-msg";
       try {
@@ -343,6 +398,7 @@
       if (a === "rm") { req.lines.splice(+b.dataset.i, 1); saveReq(); renderReq(); return; }
       if (a === "samples") { req.lines = SAMPLES.map(x => Object.assign({}, x)); saveReq(); renderReq(); return; }
       if (a === "clear") { req.lines = [blankLine(0)]; saveReq(); renderReq(); return; }
+      if (a === "calckm") { calcKm(); return; }
       if (a === "submit") { submit(); return; }
       if (a === "print") { try { print(); } catch (err) {} return; }
       if (a === "tosim") { o.onToSim(req.lines.map(x => T.norm(x)), req.dest); const m = root.querySelector("#qd-msg"); m.textContent = L().toSimOk; m.className = "small qd-msg okc"; return; }
@@ -358,7 +414,21 @@
     });
     const onEdit = e => {
       const el = e.target; if (!root.contains(el)) return;
-      if (el.dataset.qf) { const k = el.dataset.qf; req[k] = k === "dest" ? +el.value : el.value; saveReq(); if (k === "dest" && e.type === "change") { renderReq(); return; } renderSum(); return; }
+      if (el.dataset.qf) {
+        const k = el.dataset.qf;
+        req[k] = (k === "dest" || k === "omode") ? +el.value
+          : (k === "occ" || k === "dcc") ? el.value.toUpperCase().replace(/[^A-Z]/g, "").slice(0, 2)
+          : el.value;
+        /* kilometres typed by hand stop being a calculated distance */
+        if (k === "ckm") req.kmSrc = "manual";
+        /* a new origin or destination invalidates the distance we had */
+        if (k === "oname" || k === "occ" || k === "cname" || k === "dcc") req.kmSrc = "manual";
+        /* choosing a free origin drops the route stops with it */
+        if (k === "omode" && req.omode === -2) req.dest = -2;
+        saveReq();
+        if ((k === "dest" || k === "omode") && e.type === "change") { renderReq(); return; }
+        renderSum(); return;
+      }
       if (el.dataset.qw) { set(el.dataset.qw, el.value.slice(0, 120)); return; }
       if (el.dataset.lk) { const i = +el.closest("[data-li]").dataset.li, x = req.lines[i], k = el.dataset.lk;
         if (el.type === "checkbox") x[k] = el.checked; else if (k === "desc" || k === "type") x[k] = el.value; else x[k] = num(el.value, x[k]);
