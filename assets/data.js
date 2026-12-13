@@ -109,7 +109,10 @@ window.CF_DATA = {
   ],
 
   /* toHub: road km from this centre to its own country's hub. The hub itself is 0.
-     role: hub · wh (own warehouse) · agent · corr (corresponsal, not our own centre).
+     role: a role beginning with "hub" makes that centre its country's gateway —
+     "hub" is one of ours, "hub-corr" a corresponsal acting as one. Then wh (our own
+     warehouse) and agent. The prefix rule is what lets the server derive the hubs from
+     one column, so the two runtimes cannot disagree about where a country is entered.
      toPort: hubs only — the short run between the hub city and its own terminal. */
   centres: [
     { id: "bcn", city: "Barcelona",     cc: "ES", role: "hub",   toHub:    0, toPort: 14 },
@@ -135,7 +138,7 @@ window.CF_DATA = {
     { id: "dam", city: "Damietta",      cc: "EG", role: "hub",   toHub:    0, toPort: 12 },
     { id: "aqj", city: "Aqaba",         cc: "JO", role: "hub",   toHub:    0, toPort: 9 },
     { id: "bey", city: "Beirut",        cc: "LB", role: "hub",   toHub:    0, toPort: 7 },
-    { id: "lon", city: "London",        cc: "GB", role: "corr",  toHub:    0, toPort: 35 }
+    { id: "lon", city: "London",        cc: "GB", role: "hub-corr", toHub: 0, toPort: 35 }
   ],
 
   /* One row per pair of hubs that actually has a service. Sea rows carry the sailing

@@ -70,3 +70,73 @@ etiquetado como *estimación didáctica*, no como enrutado real de camión.
 `regionCode`, porque un nombre suelto se resuelve mal: Google resolvía «Toledo» a Ohio. Si aun
 así la dirección no encaja del todo, la respuesta trae `partialMatch` y CargoFlow avisa al alumno
 de que revise los nombres antes de enviar la oferta.
+
+## Cargas completas (FCL) entre centros
+
+El simulador de cargas completas vive en la misma hoja y el mismo Apps Script que el
+grupaje. No necesita ninguna API: la red es de tipo hub y radio, así que cada centro
+guarda un solo número —los kilómetros hasta el hub de su país— y cada par de hubs con
+servicio guarda una fila. Veinte centros tienen ciento noventa pares posibles, pero solo
+hay veintidós cifras que escribir.
+
+1. En el editor de Apps Script, crea un archivo `Fcl.gs` y pega **todo** `assets/fcl.js`.
+   Se ejecuta tal cual, igual que `Tariff.gs`.
+2. Crea otro archivo `FclServer.gs` y pega **todo** `FclServer.gs` del repositorio.
+3. Vuelve a ejecutar `setup()`. Aparecen tres pestañas nuevas: `Centres`, `Trunks` y
+   `Fcl`, las dos primeras ya rellenas con la red de ejemplo.
+4. Crea una versión nueva de la implementación para que la web use el código nuevo.
+
+### Las dos pestañas que tocas tú
+
+**`Centres`** — un centro por fila.
+
+| Columna | Qué poner |
+|---|---|
+| Id | Tres letras, sin repetir. Es lo que guardan las demás pestañas. |
+| City, Country code, Country name | Lo que ve el alumno. El código de país decide si hay aduana. |
+| Role | `hub` si es la puerta de ese país, `hub-corr` si esa puerta es un corresponsal y no un centro nuestro, `wh` un almacén propio, `agent` un agente. |
+| Km to its hub | Kilómetros por carretera hasta el hub de su propio país. El hub lleva 0. |
+| Km to its terminal | Solo los hubs: el acarreo entre la ciudad y su terminal. |
+
+Cada país necesita exactamente una fila cuyo rol empiece por `hub`. Si un país se queda
+sin ella, deja de poder cotizarse y la herramienta lo dice, en vez de colgarlo del hub de
+otro país.
+
+**`Trunks`** — una fila por pareja de hubs con servicio, en cualquier sentido.
+
+| Columna | Qué poner |
+|---|---|
+| From hub, To hub | Los `Id` de los dos hubs. |
+| Mode | `road` o `sea`. |
+| Road km | Solo en los de carretera. |
+| Sailing nm, Sea rate | Solo en los marítimos: millas y flete de una unidad. |
+
+Si dos hubs no tienen fila, la herramienta busca un tercer hub que los una y muestra el
+transbordo. Si tampoco lo hay, avisa de que no hay servicio.
+
+### Las tarifas
+
+Están en `Settings`, en la clave `fclTariff`, como JSON. Cambia los números y deja la
+forma. Si lo vacías o lo rompes, vuelve a los valores por defecto en vez de cobrar cero.
+
+`perKm` es el precio del kilómetro, `legMin` el mínimo de un tramo corto de recogida,
+entrega o acarreo, `trunkMin` el mínimo de un tramo troncal por carretera, `thcOrigin` y
+`thcDest` la manipulación en cada terminal, `fuelPct` el recargo de combustible sobre la
+carretera, `clearExport` y `clearImport` los despachos de aduana, y `marginPct` el margen.
+
+Las cifras que ves son **costes**. El margen es lo que las convierte en el precio del
+cliente, y las dos cosas se guardan por separado en la pestaña `Fcl` para que no se
+confundan nunca.
+
+### Lo que no se toca desde la hoja
+
+Qué países son de la Unión y cómo se acredita el origen preferencial no son ajustes de
+curso, son normativa, así que viven en `FclServer.gs`. La aduana no tiene casilla: sale
+de los dos códigos de país. Mismo país, nada. Los dos en la Unión, nada. Si no, sí,
+también entre dos terceros países.
+
+### Lo que el alumno no puede falsear
+
+El navegador calcula para enseñar el desglose, pero lo que se guarda lo vuelve a calcular
+el servidor con la red y la tarifa del formador. El precio, los kilómetros y la lista de
+documentos que viajan en la petición se descartan.

@@ -16,7 +16,7 @@
     en: {
       simbar: "Training simulation · Play Haulier is a fictitious company of the PVL virtual port community.", lab: "Open the CargoFlow lab →",
       tagline: "Road freight · a PVL.ONE company", cta: "Request a quote",
-      nav: [["services", "Services"], ["network", "Network"], ["fleet", "Fleet"], ["pricing", "How we price"], ["quote", "Quote"], ["track", "Track"]],
+      nav: [["services", "Services"], ["network", "Network"], ["fleet", "Fleet"], ["pricing", "How we price"], ["fcl", "Full loads"], ["quote", "Quote"], ["track", "Track"]],
       heroEy: "Groupage · Full loads · Cross-border", heroT1: "Your pallets,", heroHl: "on the right truck", heroT2: ", every day.",
       heroLead: "Play Haulier moves groupage and full loads between the ports and industrial areas of Spain, France and Italy. Quote online in two minutes: we price each consignment on its chargeable weight and send the offer to your inbox.",
       heroA: "Get a groupage quote", heroB: "Track a quotation",
@@ -44,7 +44,7 @@
     es: {
       simbar: "Simulación formativa · Play Haulier es una empresa ficticia de la comunidad portuaria virtual PVL.", lab: "Abrir el laboratorio CargoFlow →",
       tagline: "Transporte por carretera · una empresa PVL.ONE", cta: "Pedir cotización",
-      nav: [["services", "Servicios"], ["network", "Red"], ["fleet", "Flota"], ["pricing", "Cómo tarificamos"], ["quote", "Cotizar"], ["track", "Seguimiento"]],
+      nav: [["services", "Servicios"], ["network", "Red"], ["fleet", "Flota"], ["pricing", "Cómo tarificamos"], ["fcl", "Full loads"], ["quote", "Cotizar"], ["track", "Seguimiento"]],
       heroEy: "Grupaje · Cargas completas · Internacional", heroT1: "Tus palés,", heroHl: "en el camión adecuado", heroT2: ", cada día.",
       heroLead: "Play Haulier mueve grupaje y cargas completas entre los puertos y polígonos de España, Francia e Italia. Cotiza online en dos minutos: tarificamos cada partida por su peso tasable y te enviamos la oferta al correo.",
       heroA: "Cotizar un grupaje", heroB: "Seguir una cotización",
@@ -140,12 +140,16 @@
     <section class="wrap ph-sec" id="pricing"><div class="ph-price card"><div class="sec-head"><span class="eyebrow">${esc(l.prEy)}</span><h2>${esc(l.prT)}</h2><p class="lead">${esc(l.prLead)}</p></div>
       <div class="ph-three">${l.pr.map(([t, d], i) => `<div class="ph-m"><span class="ph-mi">${["↔", "⬚", "⚖"][i]}</span><h3>${esc(t)}</h3><p class="small">${esc(tpl(d, { a: f(cfg.ldmPerPallet.EUR, 1), b: f(cfg.ldmPerPallet.IND, 1), c: f(cfg.kgPerLdm), d: f(cfg.kgPerM3) }))}</p></div>`).join('<span class="ph-vs">vs</span>')}</div>
       <p class="ph-max">= <b>max</b> → ${lang === "es" ? "peso tasable" : "chargeable weight"}</p><p class="small" style="text-align:center">${esc(l.prNote)}</p></div></section>
+    <section class="wrap ph-sec" id="fcl"><div class="sec-head"><span class="eyebrow">Full loads</span><h2>Quote a unit, centre to centre</h2>
+      <p class="lead">A whole container or trailer moving between two Play Haulier centres. Pick the two ends and the load: the route is built through the network, the price is opened up line by line, and the papers follow from the two countries.</p></div>
+      <div id="ph-fcl"></div></section>
     <section class="ph-band" id="quote"><div class="wrap ph-sec"><div class="sec-head"><span class="eyebrow">${esc(l.qEy)}</span><h2>${esc(l.qT)}</h2><p class="lead">${esc(l.qLead)}</p></div>
       <div class="ph-corrpick"><span>${esc(l.corr)}</span>${D.routes.map((r, i) => `<button type="button" class="${i === corridor ? "on" : ""}" data-corr="${i}">${esc(r.origin[0])} → ${esc(r.stops[r.stops.length - 1][0])}</button>`).join("")}</div>
       <div id="ph-desk"></div></div></section>
     <section class="wrap ph-sec" id="track"><div class="ph-track card"><div><span class="eyebrow">${esc(l.trEy)}</span><h2>${esc(l.trT)}</h2><p class="lead">${esc(l.trLead)}</p></div>
       <form id="ph-trk" class="ph-trk"><label>${esc(l.ref)}<input id="trk-ref" placeholder="PH-261115-0001" required></label><label>${esc(l.email)}<input id="trk-mail" type="email" value="${esc(get("mail", ""))}" required></label><button class="btn primary">${esc(l.find)}</button></form>
       <div id="trk-out" aria-live="polite"></div></div></section>`;
+    if (window.CF_FCL) window.CF_FCL.mount(document.getElementById("ph-fcl"), {});
     Q.mount(document.getElementById("ph-desk"), { lang: () => lang, source: "playhaulier-site", worksheet: false,
       origin: () => ({ name: route().origin[0], cc: route().origin[1] }), stops: () => route().stops.map(s => ({ name: s[0], km: s[1], cc: s[2] })) });
     const F = l.foot, links = [["#services", "#network", "#fleet"], ["#quote", "#track", "#pricing"], ["index.html", "index.html#erp", "https://www.pvl.one/"]];

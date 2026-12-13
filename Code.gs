@@ -29,7 +29,14 @@ const SHEETS = {
                'LDM', 'm3', 'kg LDM', 'kg volume', 'Gross kg', 'Chargeable kg', 'Basis', '€/kg linehaul', 'Linehaul €', 'Fuel €', '€/kg local', 'Collection €', 'Delivery €', 'Total €'],
   Worksheets: ['Ref', 'Created', 'PIN', 'Institution', 'Student', 'Team', 'Email', 'Steps correct', 'Steps total', 'Score %', 'Solution viewed', 'Line', 'Answers JSON'],
   Settings:   ['Key', 'Value', 'Help'],
-  Routes:     ['Pair', 'Km', 'Provider', 'Profile', 'Looked up', 'Notes']
+  Routes:     ['Pair', 'Km', 'Provider', 'Profile', 'Looked up', 'Notes'],
+  /* FCL · the trainer edits these two tabs instead of any code (see FclServer.gs) */
+  Centres:    ['Id', 'City', 'Country code', 'Country name', 'Role (hub/hub-corr/wh/agent)', 'Km to its hub', 'Km to its terminal (hubs only)'],
+  Trunks:     ['From hub', 'To hub', 'Mode (road/sea)', 'Road km', 'Sailing nm', 'Sea rate EUR'],
+  Fcl:        ['Ref', 'Created', 'PIN', 'Institution', 'Student', 'Team', 'Email',
+               'Origin', 'Origin country', 'Destination', 'Destination country', 'Equipment',
+               'Euro pallets', 'American pallets', 'Gross kg', 'Fit', 'Mode', 'Road km', 'Sailing nm', 'Legs',
+               'Supplier cost EUR', 'Margin %', 'Margin EUR', 'Price excl. VAT EUR', 'Customs documents', 'Source']
 };
 
 /* ---------- one-time setup ---------- */
@@ -45,14 +52,17 @@ function setup() {
   });
   const st = ss.getSheetByName('Settings');
   if (st.getLastRow() < 2) {
-    st.getRange(2, 1, 5, 3).setValues([
+    st.getRange(2, 1, 6, 3).setValues([
       ['tariff', JSON.stringify(CF_TARIFF.PRESETS.basic), 'JSON exported from CargoFlow > Trainers > Tariff. Leave "basic" values for the classroom mini-tariff.'],
       ['trainerKey', Utilities.getUuid().slice(0, 8), 'Key trainers type in CargoFlow to list their course quotations.'],
       ['senderName', 'Play Haulier · PVL.ONE', 'Name shown as email sender.'],
       ['replyTo', Session.getActiveUser().getEmail(), 'Reply-to address for quotation emails.'],
-      ['validityDays', '15', 'Days a quotation stays valid.']
+      ['validityDays', '15', 'Days a quotation stays valid.'],
+      ['fclTariff', JSON.stringify(FCL_TARIFF_SEED), 'Rates for full loads. Edit the numbers, keep the JSON shape. An empty or broken value falls back to the defaults.']
     ]);
   }
+  fclSeed(ss);
+
   const co = ss.getSheetByName('Courses');
   if (co.getLastRow() < 2) co.appendRow(['0000', 'Demo centre', 'CargoFlow demo', Session.getActiveUser().getEmail(), true, '', 'Delete or deactivate before going live']);
 }
@@ -68,6 +78,7 @@ function doPost(e) {
       if (body.action === 'lookup') return json(lookup(body));
       if (body.action === 'list') return json(listCourse(body));
       if (body.action === 'distance') return json(roadDistance(body));
+      if (body.action === 'fcl') return json(saveFcl(body));
       return json({ ok: false, error: 'Unknown action' });
     } finally { lock.releaseLock(); }
   } catch (err) { return json({ ok: false, error: String(err.message || err) }); }
