@@ -44,8 +44,17 @@
       const s = find(u8, "stream", i); if (s < 0) break;
       let a = s + 6; if (u8[a] === 13) a++; if (u8[a] === 10) a++;
       const e = find(u8, "endstream", a); if (e < 0) break;
+      /* A PDF writes a newline between the compressed bytes and "endstream". Node's
+         inflate shrugs that off; the browser's DecompressionStream rejects the whole
+         stream for one trailing byte, which read every note as empty while the tests
+         passed. So trim the end-of-line first, and keep the untrimmed slice as a
+         fallback for a writer that does not add one. */
       let text = null;
-      try { text = latin1(await inflate(u8.slice(a, e))); } catch (err) { /* not a flate stream */ }
+      let stop = e;
+      while (stop > a && (u8[stop - 1] === 10 || u8[stop - 1] === 13)) stop--;
+      for (let k = 0; k < 2 && text === null; k++) {
+        try { text = latin1(await inflate(u8.slice(a, k ? e : stop))); } catch (err) { /* not a flate stream */ }
+      }
       if (text) items.push.apply(items, runs(text));
       i = e + 9;
     }
