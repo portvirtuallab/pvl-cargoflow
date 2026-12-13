@@ -8,7 +8,7 @@
   const set = (k, v) => { try { localStorage.setItem("cf2-" + k, JSON.stringify(v)); } catch (e) {} };
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const qs = new URLSearchParams(location.search);
-  let lang = qs.get("lang") || get("lang", "en"); if (!["en", "es"].includes(lang)) lang = "en";
+  const lang = "en";   /* English only, by the product owner's instruction */
   let corridor = Math.min(Math.max(0, get("route", 0)), D.routes.length - 1);
   if (qs.get("embed") === "1") document.documentElement.classList.add("embed");
 
@@ -40,38 +40,10 @@
       foot: { about: "Play Haulier is a simulated road carrier used in Port Virtual Lab training programmes by Escola Europea – Intermodal Transport. It offers no real services; any resemblance to real companies is coincidental.",
         cols: [["Company", ["Services", "Network", "Fleet"]], ["Customers", ["Request a quote", "Track", "Groupage tariff"]], ["PVL.ONE", ["CargoFlow lab", "Click & Cargo", "pvl.one"]]],
         legal: "© Escola Europea – Intermodal Transport · Port Virtual Lab® · Training simulation, no commercial validity." }
-    },
-    es: {
-      simbar: "Simulación formativa · Play Haulier es una empresa ficticia de la comunidad portuaria virtual PVL.", lab: "Abrir el laboratorio CargoFlow →",
-      tagline: "Transporte por carretera · una empresa PVL.ONE", cta: "Pedir cotización",
-      nav: [["services", "Servicios"], ["network", "Red"], ["fleet", "Flota"], ["pricing", "Cómo tarificamos"], ["fcl", "Full loads"], ["quote", "Cotizar"], ["track", "Seguimiento"]],
-      heroEy: "Grupaje · Cargas completas · Internacional", heroT1: "Tus palés,", heroHl: "en el camión adecuado", heroT2: ", cada día.",
-      heroLead: "Play Haulier mueve grupaje y cargas completas entre los puertos y polígonos de España, Francia e Italia. Cotiza online en dos minutos: tarificamos cada partida por su peso tasable y te enviamos la oferta al correo.",
-      heroA: "Cotizar un grupaje", heroB: "Seguir una cotización",
-      stats: [["5", "corredores diarios"], ["24 t", "carga útil por semirremolque"], ["33", "palés europeos por camión"], ["48 h", "puerta a puerta en grupaje"]],
-      svcEy: "Qué hacemos", svcT: "Servicios por carretera pensados para tu carga",
-      svc: [["LTL", "Grupaje (LTL)", "Desde un palé. Semirremolque compartido, salidas programadas, recogida y entrega con socios locales."],
-        ["FTL", "Camión completo (FTL)", "Un semirremolque de 13,6 m solo para ti, directo de carga a entrega, con precio por km."],
-        ["X-B", "Internacional España · Francia · Italia", "Líneas diarias por Irun, La Jonquera y Ventimiglia, con experiencia en CMR y ADR."],
-        ["DIS", "Recogida y distribución", "Camiones rígidos para primera y última milla en puertos, parques logísticos y centros urbanos."]],
-      netEy: "Red", netT: "Cinco corredores desde los puertos PVL", netLead: "Cada corredor tiene paradas fijas. Elige uno para ver las distancias y cotiza sobre él.", stops: "paradas", quoteOn: "Cotizar en este corredor",
-      fleetEy: "Flota", fleetT: "El equipo adecuado para cada carga", pal: "palés europeos", ind: "americanos", payload: "carga útil", inner: "interior",
-      prEy: "Precios transparentes", prT: "Cómo tarificamos el grupaje", prLead: "El espacio de un camión lo limitan el suelo, el volumen y el peso. Comparamos los tres y cobramos el mayor: el peso tasable.",
-      pr: [["Metros lineales", "Cada palé no remontado ocupa suelo: {a} m (europeo) o {b} m (americano). 1 metro lineal = {c} kg."],
-        ["Volumen", "Ancho × largo × alto × palés. 1 m³ = {d} kg. La mercancía ligera y voluminosa paga por volumen."],
-        ["Peso bruto", "Mercancía + embalaje + palé. La mercancía pesada y compacta paga por peso."]],
-      prNote: "Transporte, recogida y entrega se tarifican por tramos de peso, cada uno con un mínimo. Precios sin IVA.",
-      prTable: "Ver nuestra tarifa de grupaje",
-      qEy: "Cotización online", qT: "Solicita una cotización de grupaje", qLead: "Añade tus partidas. Ves el precio al momento y recibes la cotización por correo con una referencia para hacer el seguimiento.", corr: "Corredor",
-      trEy: "Seguimiento", trT: "Sigue tu cotización", trLead: "Escribe la referencia que recibiste por correo y el mismo email.", ref: "Referencia", email: "Email", find: "Buscar",
-      trNo: "No encontramos esa referencia con ese email.", trStatus: "Estado", trTotal: "Total sin IVA", trRoute: "Ruta", trDate: "Solicitada",
-      foot: { about: "Play Haulier es un transportista por carretera simulado que se usa en los programas formativos de Port Virtual Lab de Escola Europea – Intermodal Transport. No ofrece servicios reales; cualquier parecido con empresas reales es casual.",
-        cols: [["Empresa", ["Servicios", "Red", "Flota"]], ["Clientes", ["Pedir cotización", "Seguimiento", "Tarifa de grupaje"]], ["PVL.ONE", ["Laboratorio CargoFlow", "Click & Cargo", "pvl.one"]]],
-        legal: "© Escola Europea – Intermodal Transport · Port Virtual Lab® · Simulación formativa, sin validez comercial." }
     }
   };
   const L = () => S[lang];
-  const loc = () => (lang === "es" ? "es-ES" : "en-GB");
+  const loc = () => "en-GB";
   const f = (n, d = 0) => (+n || 0).toLocaleString(loc(), { minimumFractionDigits: d, maximumFractionDigits: d });
   const tpl = (s, v) => { for (const k in v) s = s.split("{" + k + "}").join(v[k]); return s; };
   const route = () => D.routes[corridor];
@@ -139,7 +111,7 @@
     <section class="wrap ph-sec" id="fleet"><div class="sec-head"><span class="eyebrow">${esc(l.fleetEy)}</span><h2>${esc(l.fleetT)}</h2></div><div class="ph-fleet">${fleet()}</div></section>
     <section class="wrap ph-sec" id="pricing"><div class="ph-price card"><div class="sec-head"><span class="eyebrow">${esc(l.prEy)}</span><h2>${esc(l.prT)}</h2><p class="lead">${esc(l.prLead)}</p></div>
       <div class="ph-three">${l.pr.map(([t, d], i) => `<div class="ph-m"><span class="ph-mi">${["↔", "⬚", "⚖"][i]}</span><h3>${esc(t)}</h3><p class="small">${esc(tpl(d, { a: f(cfg.ldmPerPallet.EUR, 1), b: f(cfg.ldmPerPallet.IND, 1), c: f(cfg.kgPerLdm), d: f(cfg.kgPerM3) }))}</p></div>`).join('<span class="ph-vs">vs</span>')}</div>
-      <p class="ph-max">= <b>max</b> → ${lang === "es" ? "peso tasable" : "chargeable weight"}</p><p class="small" style="text-align:center">${esc(l.prNote)}</p></div></section>
+      <p class="ph-max">= <b>max</b> → chargeable weight</p><p class="small" style="text-align:center">${esc(l.prNote)}</p></div></section>
     <section class="wrap ph-sec" id="fcl"><div class="sec-head"><span class="eyebrow">Full loads</span><h2>Quote a unit, centre to centre</h2>
       <p class="lead">A whole container or trailer moving between two Play Haulier centres. Pick the two ends and the load: the route is built through the network, the price is opened up line by line, and the papers follow from the two countries.</p></div>
       <div id="ph-fcl"></div></section>

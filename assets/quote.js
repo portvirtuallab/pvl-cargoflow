@@ -78,68 +78,6 @@
       dbUrl: "Apps Script web app URL (…/exec)", dbSave: "Connect", dbKey: "Trainer key", dbPin: "Course PIN (empty = all)", dbLoad: "Load quotations", dbCsv: "Export CSV",
       dbClear: "Clear preview data", dbEmpty: "No quotations yet.", dbCols: ["Ref", "Date", "Student", "Team", "Customer", "Route", "Lines", "Gross kg", "Total €"],
       setup: "How to connect the Google Sheet: backend/SETUP.md (Apps Script, 10 minutes)."
-    },
-    es: {
-      tabReq: "Solicitud de cotización", tabWs: "Hoja de trabajo · tú calculas", tabCmp: "Grupaje vs completo",
-      reqEyebrow: "Cotización de grupaje", reqTitle: "Solicita una cotización de grupaje",
-      reqLead: "Añade todas las partidas del envío. Cada partida se tarifica por su peso tasable: el mayor entre metros lineales, volumen y peso bruto.",
-      who: "Quién solicita", company: "Empresa cliente", student: "Tu nombre", team: "Equipo", email: "Email para recibir la cotización", pin: "PIN del curso",
-      pinHint: "El PIN del curso te lo da tu formador.", route: "Ruta y fecha", origin: "Origen", dest: "Destino", custom: "Otro destino…",
-      customName: "Nombre del destino", customKm: "Distancia km", loadDate: "Fecha de carga solicitada",
-      originRoute: "origen de la ruta", originCustom: "Otro origen…", customOName: "Nombre del origen", ccLabel: "País",
-      kmSrcL: "Distancia", kmFromRoute: "de la ruta", kmManual: "introducida a mano", kmCalc: "distancia por carretera",
-      kmCalcBtn: "Calcular km por carretera", kmCalcing: "Calculando…",
-      kmCarEst: "perfil de coche, estimación didáctica", kmNoRoute: "no hay ruta por carretera entre esos dos puntos",
-      kmPartial: "Uno de los puntos no se ha reconocido con exactitud. Revisa los nombres antes de enviar la oferta.",
-      kmCalcOff: "Este curso no tiene configurado el cálculo por carretera. Introduce los kilómetros a mano.",
-      kmCalcErr: "No se ha podido calcular la ruta ({e}). Introduce los kilómetros a mano.",
-      freeNote: "Origen libre: las paradas de esta ruta ya no sirven, así que la distancia la pones tú.",
-      needKm: "la distancia en km",
-      lines: "Partidas", add: "+ Añadir partida", samples: "Cargar 3 casos", clear: "Vaciar",
-      line: "Partida", desc: "Descripción", type: "Palé", eur: "Europeo 1,2 × 0,8", ind: "Americano 1,2 × 1,0", cus: "Otra medida",
-      n: "Palés", w: "Ancho m", l: "Largo m", h: "Alto m", kg: "kg / palé", stack: "Remontable", pickup: "Recogida", delivery: "Entrega", remove: "Eliminar",
-      summary: "Tu cotización", basis: { gross: "BRUTO", ldm: "METROS", vol: "VOLUMEN" },
-      cols: ["#", "m lin.", "Kg brutos", "Tasable", "Transp.", "Recog.", "Entrega", "Total"],
-      linehaul: "Transporte (terminal–terminal)", fuel: "Recargo de combustible", coll: "Recogidas", deliv: "Entregas", total: "Total sin IVA",
-      cap: "Comprobación del semirremolque de 13,6 m", capLdm: "Metros lineales", capKg: "Carga útil", fitsOk: "Todo el envío cabe en un semirremolque.",
-      fitsNo: "El envío no cabe en un semirremolque: divídelo o cotiza un camión completo.",
-      fitsNoLdm: "No cabe: el envío se pasa de metros lineales.",
-      fitsNoKg: "No cabe: el envío se pasa de carga útil.",
-      fitsNoBoth: "No cabe: se pasa de metros lineales y de carga útil.",
-      takes: "Play Haulier acepta la partida {on} en este semirremolque. Para un segundo: {off}.",
-      takesNone: "Ni la primera partida cabe por sí sola.", ftl: "Camión completo (FTL) en esta ruta", ftlBetter: "Para este envío sale más barato un camión completo que el grupaje ({d} menos).",
-      ltlBetter: "El grupaje es {d} más barato que un camión completo.", warnH: "Partida {i}: la altura supera la del semirremolque (o no se puede remontar).", warnS: "Partida {i}: la medida del palé no cabe en el semirremolque.",
-      submit: "Enviar solicitud de cotización", toSim: "Cargar en el simulador", print: "Imprimir / PDF",
-      need: "Completa: {f}.", fEmail: "un email válido", fPin: "PIN del curso", fName: "tu nombre", fCompany: "empresa cliente",
-      sending: "Enviando…", sent: "Cotización {r} guardada.", sentMail: "La cotización se ha enviado a {e} con tu formador en copia.",
-      demoMail: "Modo vista previa: todavía no se envía ningún correo. Este es el email que recibirán el alumno y el formador.", viewMail: "Ver email", newReq: "Nueva solicitud",
-      err: "No se ha podido enviar: {e}", errPin: "el PIN del curso no está activo", toSimOk: "Partidas añadidas a Carga y viaje.",
-      tariffNote: "Tarifa: {t}. Precios sin IVA. Cada partida es un envío de grupaje independiente.",
-      tBasic: "minitarifa didáctica", tZoned: "tarifa por zonas", tCustom: "tarifa personalizada", rateCard: "Ver la tarifa",
-      wsEyebrow: "Hoja de trabajo", wsTitle: "Tú calculas, tú tarificas",
-      wsLead: "Haz cada operación y comprueba. La comprobación indica qué pasos están bien sin mostrar el resultado. La solución es voluntaria.",
-      wsData: "Datos de la partida", wsFrom: "Usar una partida de mi cotización", wsNew: "Caso nuevo",
-      s1: "1 · Los tres pesos", s2: "2 · Tarifa e importes",
-      steps: [["ldm", "Metros lineales (m)", "Palés × {a} (europeo) o × {b} (americano)."], ["kgldm", "Equivalente de metros lineales (kg)", "Metros lineales × {c}."],
-        ["m3", "Volumen (m³)", "Ancho × largo × alto × palés."], ["kgm3", "Equivalente de volumen (kg)", "Volumen sin redondear × {d}."],
-        ["gross", "Peso bruto (kg)", "Kg por palé × palés."], ["chg", "Peso tasable (kg)", "El mayor de los tres pesos."],
-        ["lh", "Tarifa terminal–terminal (€/kg)", "Tramo del peso tasable."], ["lo", "Tarifa recogida / entrega (€/kg)", "Tramo del peso tasable; la misma para los dos servicios."],
-        ["transport", "Transporte (€)", "Kg tasables × tarifa. Mínimo {m1} €."], ["pickup", "Recogida (€)", "Kg tasables × tarifa local. Mínimo {m2} €. Si no se incluye: 0."],
-        ["delivery", "Entrega (€)", "Kg tasables × tarifa local. Mínimo {m2} €. Si no se incluye: 0."], ["total", "Total (€)", "Transporte + recogida + entrega."]],
-      pickRate: "Elige una tarifa", yours: "Tu resultado", check: "Comprobar mis cálculos", solve: "Ver solución", hide: "Ocultar solución", erase: "Borrar respuestas",
-      ok: "✓ Correcto", ko: "Revisa este paso", miss: "Pendiente", score: "{o} de {a} pasos correctos.", all: "Todos los pasos son correctos. ¡Muy bien!",
-      wsSend: "Enviar mi resultado al formador", wsSent: "Resultado {r} enviado.", numHint: "Números sin separador de miles. Coma o punto decimal. Redondea los importes finales a 2 decimales.",
-      solT: "Solución razonada",
-      admEyebrow: "Herramientas del formador", admTitle: "Tarifa y base de datos de cotizaciones",
-      tariff: "Tarifa", preset: "Plantilla", pBasic: "Básica · minitarifa de aula", pZoned: "Por zonas · distancia y combustible", pCustom: "Personalizada",
-      coefs: "Conversores", ldmEur: "m lineales por palé europeo", ldmInd: "m lineales por palé americano", kgLdm: "kg por metro lineal", kgM3: "kg por m³",
-      lhBands: "Tramos terminal–terminal (€/kg)", loBands: "Tramos recogida / entrega (€/kg)", upTo: "Hasta kg", above: "Más de", rate: "€/kg", minLh: "Mínimo transporte €", minLo: "Mínimo por servicio €",
-      zones: "Zonas por distancia (factor sobre el transporte)", useZones: "Usar zonas por distancia", upToKm: "Hasta km", factor: "Factor", fuelPct: "Recargo combustible %",
-      save: "Guardar tarifa", reset: "Volver a la plantilla", export: "Exportar JSON", saved: "Tarifa guardada. Las nuevas cotizaciones la usan.",
-      db: "Base de datos de cotizaciones", dbLive: "Conectada a Google Sheet", dbDemo: "Modo vista previa · las cotizaciones se quedan en este navegador",
-      dbUrl: "URL de la aplicación web de Apps Script (…/exec)", dbSave: "Conectar", dbKey: "Clave del formador", dbPin: "PIN del curso (vacío = todos)", dbLoad: "Cargar cotizaciones", dbCsv: "Exportar CSV",
-      dbClear: "Borrar datos de prueba", dbEmpty: "Todavía no hay cotizaciones.", dbCols: ["Ref.", "Fecha", "Alumno", "Equipo", "Cliente", "Ruta", "Partidas", "Kg brutos", "Total €"],
-      setup: "Cómo conectar la Google Sheet: backend/SETUP.md (Apps Script, 10 minutos)."
     }
   };
 
@@ -166,7 +104,7 @@
 
   /* ---------------- formatting ---------------- */
   function F(lang) {
-    const loc = lang === "es" ? "es-ES" : "en-GB";
+    const loc = "en-GB";
     const f = (n, d = 0) => (+n || 0).toLocaleString(loc, { minimumFractionDigits: d, maximumFractionDigits: d });
     return { f, eur: n => f(n, 2) + " €", r3: n => f(n, 3) };
   }
@@ -421,15 +359,15 @@
       const s = root.querySelector("#ws-send"); if (s) s.hidden = false;
     }
     function wsSolution() {
-      const l = L(), fm = F(o.lang()), cfg = tariff(), { r } = wsTarget(cfg), x = r.line, es = o.lang() === "es";
+      const l = L(), fm = F(o.lang()), cfg = tariff(), { r } = wsTarget(cfg), x = r.line;
       const per = fm.f(r.perPal, 2);
       root.querySelector("#ws-sol").innerHTML = `<h4>${esc(l.solT)}</h4><ol>
-        <li>${es ? "Metros lineales" : "Loading metres"}: ${r.floorPos} × ${per} = <b>${fm.f(r.ldm, 2)} m</b> → × ${fm.f(cfg.kgPerLdm)} = <b>${fm.f(r.kgLdm, 2)} kg</b></li>
-        <li>${es ? "Volumen" : "Volume"}: ${fm.f(x.w, 2)} × ${fm.f(x.l, 2)} × ${fm.f(x.h, 2)} × ${x.n} = <b>${fm.f(r.m3, 3)} m³</b> → × ${fm.f(cfg.kgPerM3)} = <b>${fm.f(r.kgM3, 2)} kg</b></li>
-        <li>${es ? "Peso bruto" : "Gross weight"}: ${fm.f(x.kg)} × ${x.n} = <b>${fm.f(r.gross, 2)} kg</b></li>
-        <li>${es ? "Peso tasable (el mayor)" : "Chargeable weight (highest)"}: <b>${fm.f(r.chg, 2)} kg</b> <span class="chip ${r.basis}">${esc(l.basis[r.basis])}</span></li>
-        <li>${es ? "Transporte" : "Linehaul"}: ${fm.f(r.chg, 2)} × ${fm.r3(r.lhBase)} = ${fm.eur(r.chg * r.lhBase)}${r.minHit.transport ? (es ? " → mínimo " : " → minimum ") + fm.eur(cfg.linehaulMin) : ""} = <b>${fm.eur(r.transport)}</b></li>
-        <li>${es ? "Recogida / entrega" : "Collection / delivery"}: ${fm.f(r.chg, 2)} × ${fm.r3(r.loRate)} = ${fm.eur(r.chg * r.loRate)}${r.minHit.local ? (es ? " → mínimo " : " → minimum ") + fm.eur(cfg.localMin) : ""} · ${esc(l.pickup)} <b>${fm.eur(r.pickup)}</b> · ${esc(l.delivery)} <b>${fm.eur(r.delivery)}</b></li>
+        <li>${"Loading metres"}: ${r.floorPos} × ${per} = <b>${fm.f(r.ldm, 2)} m</b> → × ${fm.f(cfg.kgPerLdm)} = <b>${fm.f(r.kgLdm, 2)} kg</b></li>
+        <li>${"Volume"}: ${fm.f(x.w, 2)} × ${fm.f(x.l, 2)} × ${fm.f(x.h, 2)} × ${x.n} = <b>${fm.f(r.m3, 3)} m³</b> → × ${fm.f(cfg.kgPerM3)} = <b>${fm.f(r.kgM3, 2)} kg</b></li>
+        <li>${"Gross weight"}: ${fm.f(x.kg)} × ${x.n} = <b>${fm.f(r.gross, 2)} kg</b></li>
+        <li>${"Chargeable weight (highest)"}: <b>${fm.f(r.chg, 2)} kg</b> <span class="chip ${r.basis}">${esc(l.basis[r.basis])}</span></li>
+        <li>${"Linehaul"}: ${fm.f(r.chg, 2)} × ${fm.r3(r.lhBase)} = ${fm.eur(r.chg * r.lhBase)}${r.minHit.transport ? (" → minimum ") + fm.eur(cfg.linehaulMin) : ""} = <b>${fm.eur(r.transport)}</b></li>
+        <li>${"Collection / delivery"}: ${fm.f(r.chg, 2)} × ${fm.r3(r.loRate)} = ${fm.eur(r.chg * r.loRate)}${r.minHit.local ? (" → minimum ") + fm.eur(cfg.localMin) : ""} · ${esc(l.pickup)} <b>${fm.eur(r.pickup)}</b> · ${esc(l.delivery)} <b>${fm.eur(r.delivery)}</b></li>
         <li>Total: ${fm.eur(r.transport)} + ${fm.eur(r.pickup)} + ${fm.eur(r.delivery)} = <b>${fm.eur(r.total)}</b></li></ol>`;
     }
 
@@ -493,20 +431,20 @@
 
   /* Email shown in preview mode — same content the Apps Script sends. */
   function emailPreview(r, lang) {
-    const fm = F(lang), es = lang === "es", p = r.payload, q = r.q;
-    const cols = es ? ["#", "Partida", "Palés", "Peso bruto", "Tasable", "Transporte", "Recogida", "Entrega", "Total"] : ["#", "Consignment", "Pallets", "Gross", "Chargeable", "Linehaul", "Collection", "Delivery", "Total"];
-    const issued = new Date(), valid = plus(15), fd = d => d.toLocaleDateString(es ? "es-ES" : "en-GB");
-    return `<div class="mail-meta"><div><b>${es ? "Para" : "To"}:</b> ${esc(p.email)}</div><div><b>Cc:</b> ${es ? "formador del curso (PIN " : "course trainer (PIN "}${esc(p.pin)})</div>
-      <div><b>${es ? "Asunto" : "Subject"}:</b> Play Haulier · ${es ? "Cotización" : "Quotation"} ${esc(r.ref)} · ${esc(p.origin)} → ${esc(p.destination)}</div></div>
-      <div class="mail-card"><div class="mail-top">PVL<span>.</span>ONE · Play Haulier<small>${es ? "Cotización de grupaje" : "Groupage quotation"} · ${esc(r.ref)}</small></div>
-      <div class="mail-body"><p><b>${es ? "Cliente" : "Customer"}:</b> ${esc(p.company)} · ${esc(p.student)}${p.team ? " (" + esc(p.team) + ")" : ""}<br>
-      <b>${es ? "Ruta" : "Route"}:</b> ${esc(p.origin)} → ${esc(p.destination)}${p.km ? " · " + fm.f(p.km) + " km" : ""}<br>
-      <b>${es ? "Fecha de carga" : "Loading date"}:</b> ${esc(p.loadDate)} · <b>${es ? "Emitida" : "Issued"}:</b> ${fd(issued)} · <b>${es ? "Válida hasta" : "Valid until"}:</b> ${fd(valid)}</p>
+    const fm = F(lang), p = r.payload, q = r.q;
+    const cols = ["#", "Consignment", "Pallets", "Gross", "Chargeable", "Linehaul", "Collection", "Delivery", "Total"];
+    const issued = new Date(), valid = plus(15), fd = d => d.toLocaleDateString("en-GB");
+    return `<div class="mail-meta"><div><b>${"To"}:</b> ${esc(p.email)}</div><div><b>Cc:</b> ${"course trainer (PIN "}${esc(p.pin)})</div>
+      <div><b>${"Subject"}:</b> Play Haulier · ${"Quotation"} ${esc(r.ref)} · ${esc(p.origin)} → ${esc(p.destination)}</div></div>
+      <div class="mail-card"><div class="mail-top">PVL<span>.</span>ONE · Play Haulier<small>${"Groupage quotation"} · ${esc(r.ref)}</small></div>
+      <div class="mail-body"><p><b>${"Customer"}:</b> ${esc(p.company)} · ${esc(p.student)}${p.team ? " (" + esc(p.team) + ")" : ""}<br>
+      <b>${"Route"}:</b> ${esc(p.origin)} → ${esc(p.destination)}${p.km ? " · " + fm.f(p.km) + " km" : ""}<br>
+      <b>${"Loading date"}:</b> ${esc(p.loadDate)} · <b>${"Issued"}:</b> ${fd(issued)} · <b>${"Valid until"}:</b> ${fd(valid)}</p>
       <div class="tbl-wrap"><table><thead><tr>${cols.map(c => `<th>${c}</th>`).join("")}</tr></thead><tbody>${q.rows.map((x, i) => `<tr><td>${i + 1}</td><td>${esc(x.line.desc) || "—"}</td><td>${x.line.n} ${x.line.type}</td><td>${fm.f(x.gross)} kg</td><td><b>${fm.f(x.chg)} kg</b></td><td>${fm.eur(x.transport + x.fuel)}</td><td>${fm.eur(x.pickup)}</td><td>${fm.eur(x.delivery)}</td><td><b>${fm.eur(x.total)}</b></td></tr>`).join("")}</tbody></table></div>
-      ${q.tot.fuel ? `<p class="mail-r">${es ? "Recargo combustible" : "Fuel surcharge"}: ${fm.eur(q.tot.fuel)}</p>` : ""}
-      <p class="mail-r mail-tot">${es ? "Total sin IVA" : "Total excl. VAT"}: ${fm.eur(q.tot.total)}</p>
-      ${q.ftl ? `<p class="mail-r small">${es ? "Alternativa camión completo (FTL)" : "Full truck alternative (FTL)"}: ${fm.eur(q.ftl.total)}</p>` : ""}
-      <p class="small">${es ? "Simulación formativa de Port Virtual Lab. Play Haulier es una empresa ficticia; esta cotización no tiene validez comercial." : "Port Virtual Lab training simulation. Play Haulier is a fictitious company; this quotation has no commercial value."}</p></div></div>`;
+      ${q.tot.fuel ? `<p class="mail-r">${"Fuel surcharge"}: ${fm.eur(q.tot.fuel)}</p>` : ""}
+      <p class="mail-r mail-tot">${"Total excl. VAT"}: ${fm.eur(q.tot.total)}</p>
+      ${q.ftl ? `<p class="mail-r small">${"Full truck alternative (FTL)"}: ${fm.eur(q.ftl.total)}</p>` : ""}
+      <p class="small">${"Port Virtual Lab training simulation. Play Haulier is a fictitious company; this quotation has no commercial value."}</p></div></div>`;
   }
 
   /* =========================================================
@@ -541,7 +479,7 @@
           <div class="qd-fields" style="margin-top:10px"><label>${esc(l.dbPin)}<input id="adm-pin" value="${esc(get("admpin", ""))}"></label><label>${esc(l.dbKey)}<input id="adm-key" type="password" value="${esc(get("admkey", ""))}" ${live ? "" : "disabled"}></label></div>
           <div class="qd-actions"><button type="button" class="btn primary sm" data-aact="load">${esc(l.dbLoad)}</button><button type="button" class="btn sm" data-aact="csv" ${recs && recs.length ? "" : "disabled"}>${esc(l.dbCsv)}</button>${live ? "" : `<button type="button" class="btn sm ghost-ink" data-aact="clear">${esc(l.dbClear)}</button>`}</div>
           <p class="small" aria-live="polite">${esc(dbMsg)}</p>
-          <div class="tbl-wrap adm-db">${recs == null ? "" : !recs.length ? `<p class="small">${esc(l.dbEmpty)}</p>` : `<table><thead><tr>${l.dbCols.map(h => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${recs.map(r => `<tr><td><b>${esc(r.ref)}</b></td><td>${esc(new Date(r.created).toLocaleDateString(opts.lang() === "es" ? "es-ES" : "en-GB"))}</td><td>${esc(r.student)}</td><td>${esc(r.team)}</td><td>${esc(r.company)}</td><td>${esc(r.origin)} → ${esc(r.destination)}</td><td>${Array.isArray(r.lines) ? r.lines.length : esc(r.lines)}</td><td>${fm.f(r.gross != null ? r.gross : (Array.isArray(r.lines) ? T.quote(r.lines, r.km, tariff()).tot.gross : 0))}</td><td><b>${fm.eur(r.total)}</b></td></tr>`).join("")}</tbody></table>`}</div>
+          <div class="tbl-wrap adm-db">${recs == null ? "" : !recs.length ? `<p class="small">${esc(l.dbEmpty)}</p>` : `<table><thead><tr>${l.dbCols.map(h => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${recs.map(r => `<tr><td><b>${esc(r.ref)}</b></td><td>${esc(new Date(r.created).toLocaleDateString("en-GB"))}</td><td>${esc(r.student)}</td><td>${esc(r.team)}</td><td>${esc(r.company)}</td><td>${esc(r.origin)} → ${esc(r.destination)}</td><td>${Array.isArray(r.lines) ? r.lines.length : esc(r.lines)}</td><td>${fm.f(r.gross != null ? r.gross : (Array.isArray(r.lines) ? T.quote(r.lines, r.km, tariff()).tot.gross : 0))}</td><td><b>${fm.eur(r.total)}</b></td></tr>`).join("")}</tbody></table>`}</div>
           <p class="small" style="margin-top:12px">${esc(l.setup)}</p></div>
       </div>`;
     }

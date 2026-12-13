@@ -6,14 +6,16 @@ const D = window.CF_DATA, I = window.CF_I18N;
 /* ================= storage & i18n ================= */
 const sget = (k, d) => { try { const v = localStorage.getItem("cf2-" + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
 const sset = (k, v) => { try { localStorage.setItem("cf2-" + k, JSON.stringify(v)); } catch (e) {} };
-let lang = sget("lang", "en"); if (!I[lang]) lang = "en";
+/* English only, by the product owner's instruction. The dictionary machinery stays
+   because every screen reads through it; there is simply one language in it now. */
+const lang = "en";
 const pick = (o, p) => p.split(".").reduce((a, k) => (a == null ? a : a[k]), o);
 const t = (k, v) => {
   let s = pick(I[lang], k); if (s == null) s = pick(I.en, k); if (s == null) return k;
   if (v && typeof s === "string") for (const x in v) s = s.split("{" + x + "}").join(v[x]);
   return s;
 };
-const loc = () => (lang === "es" ? "es-ES" : "en-GB");
+const loc = () => "en-GB";
 const fmt = (n, d = 0) => (+n || 0).toLocaleString(loc(), { minimumFractionDigits: d, maximumFractionDigits: d });
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
@@ -226,7 +228,6 @@ function renderShell() {
   document.documentElement.lang = lang;
   document.querySelectorAll("[data-i]").forEach(el => { el.textContent = t(el.dataset.i); });
   document.querySelectorAll("[data-ph]").forEach(el => { el.placeholder = t(el.dataset.ph); el.setAttribute("aria-label", t(el.dataset.ph)); });
-  document.querySelectorAll("[data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang));
   $("u-name").value = sget("name", ""); $("u-team").value = sget("team", ""); $("u-mail").value = sget("mail", ""); $("u-pin").value = sget("pin", ""); sessLabel();
   $("scn").innerHTML = routes.map((r, i) => `<option value="${i}">${esc(r.origin[0])} → ${esc(r.stops[r.stops.length - 1][0])}</option>`).join("");
   $("scn").value = rIdx; $("scn").setAttribute("aria-label", t("route"));
@@ -282,7 +283,7 @@ function renderHome() {
   </section>
   <section class="section promo">
     <div class="promo-txt"><span class="eyebrow">${esc(t("promo.eyebrow"))}</span><h2>${esc(t("promo.title"))}</h2><p class="lead">${esc(t("promo.lead"))}</p>
-      <div class="ctas"><a class="btn primary" href="#calculator">${esc(t("promo.a"))} →</a><a class="btn" href="playhaulier.html${lang === "es" ? "?lang=es" : ""}">${esc(t("promo.b"))}</a></div></div>
+      <div class="ctas"><a class="btn primary" href="#calculator">${esc(t("promo.a"))} →</a><a class="btn" href="playhaulier.html">${esc(t("promo.b"))}</a></div></div>
     <ul class="promo-pts">${t("promo.pts").map((x, i) => `<li><span>${["€", "✎", "✉", "⚙"][i]}</span>${esc(x)}</li>`).join("")}</ul>
   </section>
   <section class="section">
@@ -784,7 +785,6 @@ const refreshAfterCargo = () => { renderSimDyn(); renderErp(); };
 document.addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
   const d = b.dataset;
-  if (d.lang) { lang = d.lang; sset("lang", lang); renderAll(); return; }
   if (d.unit != null) { unitIdx = +d.unit; renderAcademy(); $("unit").scrollIntoView?.({ block: "start" }); return; }
   if (d.unav) { unitIdx = Math.max(0, Math.min(t("units").length - 1, unitIdx + +d.unav)); renderAcademy(); try { scrollTo(0, 0); } catch (err) {} return; }
   if (d.gounit != null) { unitIdx = +d.gounit; renderAcademy(); go("academy"); try { scrollTo(0, 0); } catch (err) {} return; }

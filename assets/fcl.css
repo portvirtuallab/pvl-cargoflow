@@ -4,15 +4,15 @@
 .fc-card{padding:22px}
 .fc-wide{grid-column:1/-1}
 .fc-card label{display:block;font:600 12px/1.5 var(--body);color:var(--muted);margin-bottom:12px}
-.fc-card select,.fc-card input{display:block;width:100%;margin-top:5px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;font:500 14px/1.3 var(--body);color:var(--ink);background:#fff}
+.fc-card select,.fc-card input{display:block;width:100%;margin-top:5px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;font:500 14px/1.3 var(--body);color:var(--ink);background:var(--surface)}
 .fc-card select:focus,.fc-card input:focus{outline:2px solid var(--cyan);outline-offset:1px;border-color:transparent}
 .fc-r2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .fc-r3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 .fc-r4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
 .fc-badges{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
 .fc-b{font:800 10px/1 var(--body);letter-spacing:.1em;text-transform:uppercase;padding:7px 11px;border-radius:999px;background:var(--panel);color:var(--navy)}
-.fc-b.ok{background:#E8F6EC;color:#1B6B36}
-.fc-b.warn{background:#FDF1DC;color:#8A5B07}
+.fc-b.ok{background:color-mix(in srgb,var(--green) 14%,var(--surface));color:var(--green)}
+.fc-b.warn{background:color-mix(in srgb,var(--warn) 16%,var(--surface));color:var(--warn)}
 
 .fc-bars{display:grid;gap:12px;margin-top:4px}
 .fc-bar span{font:800 10px/1 var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
@@ -46,7 +46,7 @@
 .fc-hand{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:4px}
 .fc-note{font:500 13px/1.6 var(--body);color:var(--muted);margin:14px 0 0}
 .fc-note.bad{color:var(--bad)}
-.fc-note.ok{color:#1B6B36}
+.fc-note.ok{color:var(--green)}
 .fc-send{background:var(--panel)}
 
 @media(max-width:860px){
