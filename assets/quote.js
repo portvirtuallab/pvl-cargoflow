@@ -38,7 +38,12 @@
       cols: ["#", "LDM", "Gross kg", "Chargeable", "Linehaul", "Coll.", "Deliv.", "Total"],
       linehaul: "Linehaul (terminal–terminal)", fuel: "Fuel surcharge", coll: "Collections", deliv: "Deliveries", total: "Total excl. VAT",
       cap: "Trailer check · 13.6 m semi-trailer", capLdm: "Loading metres", capKg: "Payload", fitsOk: "The whole shipment fits in one trailer.",
-      fitsNo: "The shipment does not fit in one trailer: split it or quote a full truck.", ftl: "Full truck (FTL) for this route", ftlBetter: "A full truck is cheaper than groupage for this shipment ({d} less).",
+      fitsNo: "The shipment does not fit in one trailer: split it or quote a full truck.",
+      fitsNoLdm: "It does not fit: the shipment is over on loading metres.",
+      fitsNoKg: "It does not fit: the shipment is over on payload.",
+      fitsNoBoth: "It does not fit: over on loading metres and on payload.",
+      takes: "Play Haulier takes consignment {on} on this trailer. Left for a second one: {off}.",
+      takesNone: "Not even the first consignment fits on its own.", ftl: "Full truck (FTL) for this route", ftlBetter: "A full truck is cheaper than groupage for this shipment ({d} less).",
       ltlBetter: "Groupage is {d} cheaper than a full truck.", warnH: "Line {i}: height exceeds the trailer (or cannot be stacked).", warnS: "Line {i}: pallet size does not fit the trailer.",
       submit: "Send quotation request", toSim: "Load in the simulator", print: "Print / PDF",
       need: "Complete: {f}.", fEmail: "a valid email", fPin: "course PIN", fName: "your name", fCompany: "customer company",
@@ -97,7 +102,12 @@
       cols: ["#", "m lin.", "Kg brutos", "Tasable", "Transp.", "Recog.", "Entrega", "Total"],
       linehaul: "Transporte (terminal–terminal)", fuel: "Recargo de combustible", coll: "Recogidas", deliv: "Entregas", total: "Total sin IVA",
       cap: "Comprobación del semirremolque de 13,6 m", capLdm: "Metros lineales", capKg: "Carga útil", fitsOk: "Todo el envío cabe en un semirremolque.",
-      fitsNo: "El envío no cabe en un semirremolque: divídelo o cotiza un camión completo.", ftl: "Camión completo (FTL) en esta ruta", ftlBetter: "Para este envío sale más barato un camión completo que el grupaje ({d} menos).",
+      fitsNo: "El envío no cabe en un semirremolque: divídelo o cotiza un camión completo.",
+      fitsNoLdm: "No cabe: el envío se pasa de metros lineales.",
+      fitsNoKg: "No cabe: el envío se pasa de carga útil.",
+      fitsNoBoth: "No cabe: se pasa de metros lineales y de carga útil.",
+      takes: "Play Haulier acepta la partida {on} en este semirremolque. Para un segundo: {off}.",
+      takesNone: "Ni la primera partida cabe por sí sola.", ftl: "Camión completo (FTL) en esta ruta", ftlBetter: "Para este envío sale más barato un camión completo que el grupaje ({d} menos).",
       ltlBetter: "El grupaje es {d} más barato que un camión completo.", warnH: "Partida {i}: la altura supera la del semirremolque (o no se puede remontar).", warnS: "Partida {i}: la medida del palé no cabe en el semirremolque.",
       submit: "Enviar solicitud de cotización", toSim: "Cargar en el simulador", print: "Imprimir / PDF",
       need: "Completa: {f}.", fEmail: "un email válido", fPin: "PIN del curso", fName: "tu nombre", fCompany: "empresa cliente",
@@ -275,6 +285,17 @@
       const l = L(), fm = F(o.lang()), cfg = tariff(), d = dest(), q = T.quote(req.lines, d.km, cfg), el = root.querySelector("#qd-sum"); if (!el) return;
       q.rows.forEach((r, i) => { const s = root.querySelector("#qd-lo-" + i); if (s) s.innerHTML = `${fm.f(r.chg)} kg <span class="chip ${r.basis}">${esc(l.basis[r.basis])}</span> · <b>${fm.eur(r.total)}</b>`; });
       const pct = (v, m) => Math.min(100, v / m * 100);
+      /* Which consignments actually travel. "Split it" is not an answer: the forwarder
+         needs to know what Play Haulier is accepting. Greedy in the order the student
+         entered them, which is the order a traffic office would load them. */
+      const splitLoad = () => {
+        let ldm = 0, kg = 0; const on = [], off = [];
+        q.rows.forEach((r, i) => {
+          if (ldm + r.ldm <= cfg.trailer.L + 1e-9 && kg + r.gross <= cfg.trailer.payload) { ldm += r.ldm; kg += r.gross; on.push(i + 1); }
+          else off.push(i + 1);
+        });
+        return { on, off };
+      };
       const bar = (lab, v, m, unit, dec) => `<div class="qd-bar ${v > m ? "bad" : v > m * .9 ? "warn" : ""}"><div class="qd-bar-l"><span>${esc(lab)}</span><b>${fm.f(v, dec)} / ${fm.f(m, dec)} ${unit}</b></div><i><s style="width:${pct(v, m)}%"></s></i></div>`;
       const warns = []; q.rows.forEach((r, i) => { if (r.warn.includes("height")) warns.push(tpl(l.warnH, { i: i + 1 })); if (r.warn.includes("size")) warns.push(tpl(l.warnS, { i: i + 1 })); });
       const ftlCmp = q.ftl ? (q.ftl.total < q.tot.total ? `<div class="qd-note amber">${esc(tpl(l.ftlBetter, { d: fm.eur(q.tot.total - q.ftl.total) }))}</div>` : `<p class="small">${esc(tpl(l.ltlBetter, { d: fm.eur(q.ftl.total - q.tot.total) }))}</p>`) : "";
@@ -287,7 +308,9 @@
         </tbody></table></div>
         <dl class="kv qd-kv"><dt>${esc(l.linehaul)}</dt><dd>${fm.eur(q.tot.transport)}</dd>${q.tot.fuel ? `<dt>${esc(l.fuel)} ${fm.f(cfg.fuelPct, 1)} %</dt><dd>${fm.eur(q.tot.fuel)}</dd>` : ""}<dt>${esc(l.coll)}</dt><dd>${fm.eur(q.tot.pickup)}</dd><dt>${esc(l.deliv)}</dt><dd>${fm.eur(q.tot.delivery)}</dd></dl>
         <div class="qd-cap"><span class="qd-cap-t">${esc(l.cap)}</span>${bar(l.capLdm, q.tot.ldm, cfg.trailer.L, "m", 2)}${bar(l.capKg, q.tot.gross, cfg.trailer.payload, "kg", 0)}
-          <p class="small ${q.fits.ldm && q.fits.kg ? "okc" : "badc"}">${esc(q.fits.ldm && q.fits.kg ? l.fitsOk : l.fitsNo)}</p></div>
+          <p class="small ${q.fits.ldm && q.fits.kg ? "okc" : "badc"}">${esc(q.fits.ldm && q.fits.kg ? l.fitsOk
+            : !q.fits.ldm && !q.fits.kg ? l.fitsNoBoth : !q.fits.ldm ? l.fitsNoLdm : l.fitsNoKg)}</p>
+          ${(q.fits.ldm && q.fits.kg) ? "" : ((sp) => `<p class="small">${esc(sp.on.length ? tpl(l.takes, { on: sp.on.join(", "), off: sp.off.join(", ") }) : l.takesNone)}</p>`)(splitLoad())}</div>
         ${q.ftl ? `<div class="qd-ftl"><span>${esc(l.ftl)}</span><b>${fm.eur(q.ftl.total)}</b></div>` : ""}${ftlCmp}
         ${warns.map(w => `<div class="qd-note bad">${esc(w)}</div>`).join("")}
         <div class="qd-cta"><button type="button" class="btn primary block" data-qact="submit">${esc(l.submit)} →</button>
