@@ -213,6 +213,76 @@
   }
 
 
+
+  /* ---- issuing the document ----------------------------------------------- */
+
+  /* The QR is drawn here from the module matrix rather than fetched from a QR
+     service, which would mean posting the consignment data to somebody else. */
+  function qrSvg(text, px) {
+    const L = root.CF_QRLIB;
+    if (!L) return "";
+    let qr;
+    try { qr = L.create(text, { errorCorrectionLevel: "M" }); } catch (e) { return ""; }
+    const n = qr.modules.size, d = qr.modules.data, q = 4, side = n + 2 * q;
+    let path = "";
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++)
+      if (d[y * n + x]) path += "M" + (x + q) + " " + (y + q) + "h1v1h-1z";
+    return '<svg viewBox="0 0 ' + side + " " + side + '" width="' + px + '" height="' + px +
+      '" role="img" aria-label="QR"><rect width="' + side + '" height="' + side +
+      '" fill="#fff"/><path d="' + path + '" fill="#000"/></svg>';
+  }
+
+  const ref = note => "DECA-" + (note && note.ref ? String(note.ref).replace(/[^A-Za-z0-9]/g, "") : "DRAFT");
+
+  /* Short enough to stay a small symbol a phone reads at arm's length. */
+  function qrPayload(f, note) {
+    const g = id => (f.find(x => x.id === id) || {}).value || "-";
+    return ["DeCA/CLASSROOM " + ref(note),
+      "CC:" + g("ccName") + " " + g("ccNif"),
+      "TE:" + g("teName") + " " + g("teNif"),
+      g("origin") + ">" + g("dest"),
+      g("goods") + " " + g("weight") + "kg",
+      g("date") + " " + g("plate")].join("|").slice(0, 400);
+  }
+
+  function decaHtml(f, note) {
+    const row = x => '<tr><th>' + esc(x.label) + '</th><td' +
+      (x.value ? '' : ' class="miss"') + '>' + esc(x.value || "— not completed —") + '</td></tr>';
+    const part = p => f.filter(x => x.party === p).map(row).join("");
+    return '<!doctype html><html lang="en"><head><meta charset="utf-8">' +
+      '<title>' + esc(ref(note)) + '</title><style>' +
+      'body{font:14px/1.5 system-ui,sans-serif;color:#10233d;margin:28px;max-width:780px}' +
+      'h1{font-size:19px;margin:0 0 2px}h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:#65758a;margin:22px 0 6px}' +
+      '.warn{border:2px solid #c23b2a;background:#fdf1ef;color:#8c2a1d;padding:10px 12px;border-radius:8px;font-weight:600;margin:14px 0}' +
+      'table{border-collapse:collapse;width:100%}th,td{border-top:1px solid #dfe7ef;padding:7px 8px;text-align:left;vertical-align:top}' +
+      'th{color:#65758a;font-weight:600;width:46%}td.miss{color:#c23b2a;font-weight:600}' +
+      '.top{display:flex;gap:18px;justify-content:space-between;align-items:flex-start}' +
+      '.law{font-size:12px;color:#65758a;margin-top:18px}@media print{body{margin:0}}' +
+      '</style></head><body><div class="top"><div>' +
+      '<h1>DeCA · Documento electrónico de control administrativo</h1>' +
+      '<p style="margin:2px 0 0;color:#65758a">' + esc(ref(note)) +
+      (note && note.ref ? ' · from consignment note ' + esc(note.ref) : "") + '</p></div>' +
+      qrSvg(qrPayload(f, note), 116) + '</div>' +
+      '<p class="warn">Classroom document. It is not valid for an inspection: a real DeCA is ' +
+      'issued jointly by the cargador contractual and the transportista efectivo and is signed ' +
+      'digitally, neither of which happens here.</p>' +
+      '<h2>Cargador contractual</h2><table>' + part("shipper") + '</table>' +
+      '<h2>Transportista efectivo</h2><table>' + part("carrier") + '</table>' +
+      '<p class="law">Required in electronic form since 5 October 2026 under Ley 9/2025, de 3 de ' +
+      'diciembre, de Movilidad Sostenible. Contents follow Orden FOM/2861/2012. Both parties keep ' +
+      'a copy for at least one year and produce it on request. Not a customs document, and not ' +
+      'required for international carriage.</p>' +
+      '<p class="law">Issued from PVL CargoFlow on ' + new Date().toLocaleString("en-GB") + '.</p>' +
+      '</body></html>';
+  }
+
+  function download(name, html) {
+    const b = new Blob([html], { type: "text/html;charset=utf-8" });
+    const u = URL.createObjectURL(b), a = document.createElement("a");
+    a.href = u; a.download = name; document.body.appendChild(a); a.click();
+    a.remove(); setTimeout(() => URL.revokeObjectURL(u), 2000);
+  }
+
   /* ---- the desk ----------------------------------------------------------- */
 
   const esc = v => String(v == null ? "" : v)
@@ -280,7 +350,11 @@
                 (x.state === "read" ? "from the note" : "from the signature box · check it") + '</span>'
               : '<input data-gap="' + x.id + '" value="' + esc(st.gaps[x.id] || "") + '" placeholder="' +
                 (x.state === "absent" ? "a consignment note does not carry this" : "blank on the note") + '">') +
-            '</td></tr>').join("") + '</tbody></table></div>';
+            '</td></tr>').join("") + '</tbody></table>' +
+          '<div class="fc-send" style="margin-top:12px"><button type="button" class="btn primary sm" data-dc="issue">' +
+            (left ? 'Issue the DeCA anyway' : 'Issue the DeCA') + '</button>' +
+            (left ? '<span class="small" style="margin-left:10px">' + left + ' entries are still blank and will print as missing.</span>' : '') +
+          '</div>' + (st.issued ? decaPanel(f, note) : '') + '</div>';
       } else {
         const left = gaps.filter(g => !g.ok && !st.gaps[g.id]).length;
         doc = '<div class="fc-card fc-wide"><span class="eyebrow">CMR · international consignment note</span>' +
@@ -301,6 +375,18 @@
       wire();
     }
 
+    /* Shown in the desk so the student sees what they are about to hand in, with the
+       same warning the file carries. */
+    function decaPanel(f, note) {
+      return '<div class="dc-doc"><div class="dc-doc-top"><div>' +
+        '<span class="eyebrow">Issued</span><h4 style="margin:2px 0 0">' + esc(ref(note)) + '</h4>' +
+        '<p class="small" style="margin:4px 0 0">Classroom document. Not valid for an inspection: a real ' +
+        'DeCA is issued by both parties and signed digitally.</p></div>' +
+        qrSvg(qrPayload(f, note), 96) + '</div>' +
+        '<div class="row" style="margin-top:10px"><button type="button" class="btn sm" data-dc="save">Download</button>' +
+        '<button type="button" class="btn sm" data-dc="print">Print</button></div></div>';
+    }
+
     function wire() {
       const drop = el.querySelector("#dc-drop"), file = el.querySelector("#dc-file");
       if (drop) {
@@ -313,7 +399,19 @@
       }
       if (file) file.onchange = e => { const f = e.target.files && e.target.files[0]; if (f) take(f); };
       el.querySelectorAll("[data-doc]").forEach(s2 => s2.onchange = () => {
-        st[s2.dataset.doc] = s2.value; save(st); draw();
+        st[s2.dataset.doc] = s2.value; st.issued = false; save(st); draw();
+      });
+      el.querySelectorAll("[data-dc]").forEach(b => b.onclick = () => {
+        const act = b.dataset.dc;
+        if (act === "issue") { st.issued = true; save(st); draw(); return; }
+        const route = need(cc(st.from), cc(st.to));
+        if (route.doc !== "deca" || !st.note) return;
+        const f = fill(st.note).map(x => Object.assign({}, x, { value: st.gaps[x.id] || x.value }));
+        const html = decaHtml(f, st.note);
+        if (act === "save") { download(ref(st.note) + ".html", html); return; }
+        const w = window.open("", "_blank");
+        if (!w) return;
+        w.document.write(html); w.document.close(); w.focus(); w.print();
       });
       el.querySelectorAll("[data-gap]").forEach(i => i.onchange = () => {
         st.gaps[i.dataset.gap] = i.value.trim(); save(st); draw();
