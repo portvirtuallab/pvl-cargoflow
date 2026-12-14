@@ -503,13 +503,12 @@ function renderSim() {
         <div class="card"><h3>${esc(S.h1)}</h3><p class="small" style="margin:4px 0 12px">${esc(S.h1hint)}</p>
           <div class="tbl-wrap"><table class="cargo"><thead><tr><th></th><th>#</th><th>${esc(S.thClient)}</th><th class="num">${esc(S.thPal)}</th><th class="num">${esc(S.thGross)}</th><th class="num">m³</th><th class="num">LDM</th><th class="num">${esc(S.thChg)}</th><th>${esc(S.thRule)}</th><th class="num">${esc(S.thPrice)}</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
           <form class="add" id="addForm" autocomplete="off">
-            <label>${esc(S.fCli)}<input id="f-cli" value="${esc(S.newCli)}" required></label>
             <label>${esc(S.fDest)}<select id="f-dest">${STOPS.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join("")}</select></label>
             <label>${esc(S.fGoods)}<select id="f-g">${t("goods").map((g, i) => `<option value="${i}">${esc(g[0])}</option>`).join("")}</select></label>
             <label>${esc(S.fType)}<select id="f-tipo"><option value="EUR">${esc(S.eur)}</option><option value="IND">${esc(S.ind)}</option></select></label>
             <label>${esc(S.fN)}<input id="f-n" type="number" min="1" max="33" value="2" required></label>
-            <label>${esc(S.fH)}<input id="f-h" type="number" min="0.2" max="2.9" step="0.05" value="1.2" required></label>
-            <label>${esc(S.fKg)}<input id="f-kg" type="number" min="1" max="3000" value="400" required></label>
+            <label>${esc(S.fM3)}<input id="f-m3" type="number" min="0.1" max="90" step="0.1" value="2.3" required></label>
+            <label>${esc(S.fKg)}<input id="f-kg" type="number" min="1" max="26000" step="10" value="800" required></label>
             <label class="check"><input id="f-ap" type="checkbox"> ${esc(S.fStack)}</label>
             <div style="display:flex;align-items:flex-end"><button class="btn primary" type="submit">${esc(S.fAdd)}</button></div>
           </form></div>
@@ -585,6 +584,32 @@ function renderRates() {
   const el = $("rates"); if (!el) return;
   el.innerHTML = STOPS.map((s, i) => `<tr><td><input id="r-name-${i}" data-ri="${i}" data-rk="name" value="${esc(s.name)}" aria-label="${esc(t("sim.rStop"))} ${i + 1}"></td><td><input id="r-km-${i}" type="number" min="1" data-ri="${i}" data-rk="km" value="${s.km}" aria-label="km"></td>${s.rates.map((r, b) => `<td><input id="r-${i}-${b}" type="number" min="0" step="0.1" data-ri="${i}" data-rb="${b}" value="${r}" aria-label="€/100 kg"></td>`).join("")}</tr>`).join("");
 }
+/* What a multi-drop load actually asks of the student: not only does it fit, but what
+   comes off where. One stop and the answer is the whole trailer, which is the point. */
+function dropTable(R, S) {
+  if (!R.items.length) return "";
+  const rows = R.dests.map(id => {
+    const s = stop(id), mine = R.items.filter(it => it.p.dest === id);
+    return { s, n: mine.reduce((a, it) => a + it.p.n, 0),
+      kg: mine.reduce((a, it) => a + it.c.gross, 0),
+      m3: mine.reduce((a, it) => a + it.c.m3, 0),
+      ldm: mine.reduce((a, it) => a + it.c.ldm, 0) };
+  });
+  const one = rows.length < 2;
+  return `<h3 style="margin-top:22px">${esc(S.dropT)}</h3>
+    <p class="small" style="margin:4px 0 8px">${esc(one ? S.dropOne : S.dropHint)}</p>
+    <div class="tbl-wrap"><table><thead><tr>${S.dropCols.map((h, i) =>
+      `<th${i ? ' class="num"' : ""}>${esc(h)}</th>`).join("")}</tr></thead><tbody>
+      ${rows.map(r => `<tr><td><i class="dot" style="background:var(${r.s.col})"></i> ${esc(r.s.name)}</td>
+        <td class="num">${fmt(r.n)}</td><td class="num">${fmt(r.kg)}</td>
+        <td class="num">${fmt(r.m3, 1)}</td><td class="num">${fmt(r.ldm, 2)}</td></tr>`).join("")}
+      ${one ? "" : `<tr style="font-weight:700"><td>${esc(S.dropAll)}</td>
+        <td class="num">${fmt(rows.reduce((a, r) => a + r.n, 0))}</td>
+        <td class="num">${fmt(rows.reduce((a, r) => a + r.kg, 0))}</td>
+        <td class="num">${fmt(rows.reduce((a, r) => a + r.m3, 0), 1)}</td>
+        <td class="num">${fmt(rows.reduce((a, r) => a + r.ldm, 0), 2)}</td></tr>`}
+    </tbody></table></div>`;
+}
 function renderSimDyn() {
   if (!$("tb")) return;
   const R = plan(), S = t("sim"), B = S.basis;
@@ -594,9 +619,11 @@ function renderSimDyn() {
     <td class="num">${p.n}</td><td class="num">${fmt(c.gross)}</td><td class="num">${fmt(c.m3, 1)}</td><td class="num">${fmt(c.ldm, 2)}</td><td class="num">${fmt(c.chg)}</td><td><span class="chip ${c.base}">${esc(B[c.base])}</span></td><td class="num">${fmt(c.total, 2)}</td>
     <td><div class="actions"><button type="button" class="btn icon-btn" data-up="${p.id}" aria-label="▲ ${esc(p.cli)}" ${i === 0 ? "disabled" : ""}>▲</button><button type="button" class="btn icon-btn" data-dn="${p.id}" aria-label="▼ ${esc(p.cli)}" ${i === R.items.length - 1 ? "disabled" : ""}>▼</button><button type="button" class="btn icon-btn" data-rm="${p.id}" aria-label="✕ ${esc(p.cli)}">✕</button></div></td></tr>`; }).join("")
     || `<tr><td colspan="11" class="small">${esc(S.empty)}</td></tr>`;
-  $("offers").innerHTML = offers.map(p => { const c = calc(p), s = stop(p.dest); return `<div class="offer"><div class="dest"><i class="dot" style="background:var(${s.col})"></i><span class="client">${esc(p.cli)}</span></div>
+  $("offers").innerHTML = offers.slice(0, 1).map(p => { const c = calc(p), s = stop(p.dest); return `<div class="offer"><div class="dest"><i class="dot" style="background:var(${s.col})"></i><span class="client">${esc(p.cli)}</span></div>
     <div class="meta">${esc(goods(p.g)[0])}</div><div class="meta">${esc(s.name)} · ${p.n} ${PAL[p.tipo].label} · ${fmt(p.h, 2)} m · ${fmt(c.gross)} kg${p.ap ? " · " + esc(S.fStack.toLowerCase()) : ""}</div>
     <div class="meta">${fmt(c.ldm, 2)} LDM · ${fmt(c.chg)} kg · ${fmt(c.total, 2)} €</div><button class="btn sm" type="button" data-acc="${p.id}">${esc(S.accept)}</button></div>`; }).join("") || `<p class="small">${esc(S.noOffers)}</p>`;
+  /* one at a time: it is there to be copied, not chosen from */
+  if (offers.length) $("offers").insertAdjacentHTML("afterbegin", `<p class="small" style="margin-bottom:10px">${esc(S.offerHint)}</p>`);
   renderTab(R); renderMbar();
 }
 function depDate() { const d = tripDep ? new Date(tripDep) : tomorrow8(); return isNaN(d) ? tomorrow8() : d; }
@@ -604,7 +631,7 @@ const localInput = d => `${isoDay(d)}T${String(d.getHours()).padStart(2, "0")}:$
 function renderTab(R = plan()) {
   const ctl = $("tabCtl"); if (!ctl) return; const S = t("sim");
   if (simTab === "trip") ctl.innerHTML = `<h3>${esc(S.trip.title)}</h3><p class="small" style="margin:4px 0 12px">${esc(S.trip.hint)}</p><div class="params"><label>${esc(S.trip.dep)}<input id="trip-dep" type="datetime-local" value="${localInput(depDate())}"></label><label>${esc(S.trip.speed)}<input id="trip-speed" type="number" min="40" max="90" value="${TRIP.speed}"></label></div>`;
-  else if (simTab === "invoices") ctl.innerHTML = `<h3>${esc(S.inv.title)}</h3><p class="small" style="margin:4px 0 12px">${esc(S.inv.hint)}</p><div class="params"><label>${esc(S.inv.terms)}<input id="inv-terms" type="number" min="0" max="120" value="${terms}"></label></div>`;
+  else if (simTab === "__gone") ctl.innerHTML = `<h3>${esc(S.inv.title)}</h3><p class="small" style="margin:4px 0 12px">${esc(S.inv.hint)}</p><div class="params"><label>${esc(S.inv.terms)}<input id="inv-terms" type="number" min="0" max="120" value="${terms}"></label></div>`;
   else ctl.innerHTML = "";
   renderTabOut(R);
 }
@@ -612,7 +639,8 @@ function renderTabOut(R = plan()) {
   const out = $("tabOut"); if (!out) return; const S = t("sim");
   if (simTab === "plan") {
     out.innerHTML = `<h3>${esc(S.h3)}</h3><p class="small" style="margin:4px 0 12px">${esc(S.h3hint)} ${esc(t("fleet." + R.eq.id)[1])}</p><div class="trailer" id="trailer"></div><div class="legend" id="legend"></div><div class="kpis" id="kpis"></div><ul class="alerts" id="alerts"></ul>
-      <h3 style="margin-top:22px">${esc(S.h4)}</h3><p class="small" style="margin:4px 0 8px">${esc(S.h4hint)}</p><div class="axles" id="axles"></div>`;
+      <h3 style="margin-top:22px">${esc(S.h4)}</h3><p class="small" style="margin:4px 0 8px">${esc(S.h4hint)}</p><div class="axles" id="axles"></div>
+      ${dropTable(R, S)}`;
     drawTrailer(R); renderKpis(R); renderAxles(R);
   } else if (simTab === "trip") {
     const stops = R.dests.map(stop), dep = depDate(), tr = tripFor(stops, dep);
@@ -628,7 +656,7 @@ function renderTabOut(R = plan()) {
       <dt>${esc(t("sim.stopsC", { n: extra, c: STOP_COST }))}</dt><dd>−${fmt(extra * STOP_COST, 2)} €</dd>
       <dt class="total">${esc(S.margin)}</dt><dd class="total" style="color:var(${R.margin >= 0 ? "--green" : "--bad"})">${fmt(R.margin, 2)} € · ${fmt(R.pct, 1)} %</dd>
       <dt>${esc(S.perKm)}</dt><dd>${R.far ? fmt(R.revenue / R.far, 2) : "–"} €/km</dd></dl>`;
-  } else if (simTab === "invoices") {
+  } else if (simTab === "__gone") {
     const I2 = S.inv, dep = depDate(), due = addDays(dep, terms);
     let sn = 0, sv = 0;
     const rows = R.items.map((it, i) => { const who = payer[it.p.id] || "sender", v = invoiceFor(it, who); sn += v.base; sv += v.vat;
@@ -864,8 +892,15 @@ document.addEventListener("change", e => {
 document.addEventListener("submit", e => {
   if (e.target.id === "calcForm") { e.preventDefault(); return; }
   if (e.target.id !== "addForm") return; e.preventDefault();
-  const n = num($("f-n").value, 0), h = num($("f-h").value, 0), kg = num($("f-kg").value, 0); if (!(n && h && kg)) return;
-  load.push({ id: ++seq, cli: $("f-cli").value.trim().slice(0, 50) || t("sim.newCli"), dest: $("f-dest").value, g: +$("f-g").value, tipo: $("f-tipo").value, n: Math.round(n), h, kg, ap: $("f-ap").checked });
+  const n = Math.round(num($("f-n").value, 0)), m3 = num($("f-m3").value, 0), gross = num($("f-kg").value, 0);
+  if (!(n && m3 && gross)) return;
+  const tipo = $("f-tipo").value, g = +$("f-g").value;
+  /* The student books volume and weight, the way a consignment is offered. Height
+     and kilos per pallet are ours to work out, and the height is clamped to what
+     the equipment can physically take. */
+  const h = Math.min(2.9, Math.max(0.2, m3 / (n * PAL[tipo].area)));
+  load.push({ id: ++seq, cli: goods(g)[0], dest: $("f-dest").value, g: g, tipo: tipo,
+    n: n, h: h, kg: gross / n, ap: $("f-ap").checked });
   refreshAfterCargo();
 });
 /* drag & drop */
