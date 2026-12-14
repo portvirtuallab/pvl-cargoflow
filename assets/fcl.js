@@ -316,10 +316,12 @@
       </div></div>`;
     }
 
+    let redraw = null;
     el.addEventListener("change", e => {
-      const el = e.target.closest("[data-ff]"); if (!el) return;
-      const k = el.dataset.ff;
-      op[k] = ["eur", "ame", "kg"].includes(k) ? Math.max(0, Math.round(num(el.value))) : el.value;
+      const f = e.target.closest("[data-ff]"); if (!f) return;
+      clearTimeout(redraw);
+      const k = f.dataset.ff;
+      op[k] = ["eur", "ame", "kg"].includes(k) ? Math.max(0, Math.round(num(f.value))) : f.value;
       /* the same centre at both ends has no journey to price */
       if ((k === "from" || k === "to") && op.from === op.to) {
         const other = k === "from" ? "to" : "from";
@@ -327,12 +329,25 @@
       }
       msg = ""; save(); render();
     });
+    /* Typing a weight used to be impossible: every keystroke redrew the desk, and the
+       focus was then looked for inside the old input instead of the desk, so it was
+       never restored and only the spinner arrows worked. The redraw now waits until
+       typing stops, and the caret goes back where it was rather than to the end. */
     el.addEventListener("input", e => {
-      const el = e.target.closest("[data-ff]"); if (!el || el.tagName === "SELECT") return;
-      const k = el.dataset.ff;
-      if (!["eur", "ame", "kg"].includes(k)) { op[k] = el.value; save(); return; }
-      op[k] = Math.max(0, Math.round(num(el.value))); save(); render();
-      const again = el.querySelector(`[data-ff="${k}"]`); if (again) { again.focus(); again.setSelectionRange(again.value.length, again.value.length); }
+      const f = e.target.closest("[data-ff]"); if (!f || f.tagName === "SELECT") return;
+      const k = f.dataset.ff;
+      if (!["eur", "ame", "kg"].includes(k)) { op[k] = f.value; save(); return; }
+      op[k] = Math.max(0, Math.round(num(f.value)));
+      save();
+      const caret = f.selectionStart;
+      clearTimeout(redraw);
+      redraw = setTimeout(() => {
+        render();
+        const again = el.querySelector(`[data-ff="${k}"]`);
+        if (!again) return;
+        again.focus();
+        try { again.setSelectionRange(caret, caret); } catch (err) { /* number inputs may refuse */ }
+      }, 450);
     });
 
     el.addEventListener("click", async e => {
