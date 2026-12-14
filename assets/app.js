@@ -660,7 +660,7 @@ function renderTabOut(R = plan()) {
     const I2 = S.inv, dep = depDate(), due = addDays(dep, terms);
     let sn = 0, sv = 0;
     const rows = R.items.map((it, i) => { const who = payer[it.p.id] || "sender", v = invoiceFor(it, who); sn += v.base; sv += v.vat;
-      return `<div class="inv"><div class="inv-head"><strong>${esc(I2.no)} ${String(i + 1).padStart(3, "0")} · ${esc(who === "sender" ? it.p.cli : `${it.s ? "" : ""}${v.s.name} Distribution`)}</strong>
+      return `<div class="inv"><div class="inv-head"><strong>${esc(I2.no)} ${String(i + 1).padStart(3, "0")} · ${esc(t("sheet.party"))}</strong>
         <label style="flex-direction:row;align-items:center;gap:8px">${esc(I2.payer)}<select data-payer="${it.p.id}"><option value="sender" ${who === "sender" ? "selected" : ""}>${esc(I2.sender)}</option><option value="consignee" ${who === "consignee" ? "selected" : ""}>${esc(I2.consignee)}</option></select></label></div>
         <dl class="kv"><dt>${esc(I2.net)}</dt><dd>${fmt(v.net, 2)} €</dd><dt>${esc(I2.fuel)} ${fmt(P.fuel, 1)} %</dt><dd>${fmt(v.fuel, 2)} €</dd><dt>${esc(I2.base)}</dt><dd>${fmt(v.base, 2)} €</dd>
         <dt>${v.rc ? esc(I2.rc) : `${esc(I2.vat)} ${v.vatRate} % (${v.custCC})`}</dt><dd>${fmt(v.vat, 2)} €</dd><dt class="total">${esc(I2.total)}</dt><dd class="total">${fmt(v.total, 2)} €</dd></dl>
@@ -778,7 +778,7 @@ function erpData(key) {
   if (key === "goods") return [`${S.veh}: ${t("fleet." + R.eq.id)[0]}`, ...R.items.map(it => `${it.p.cli}: ${it.p.n} ${PAL[it.p.tipo].label} · ${goods(it.p.g)[0]} · ${fmt(it.c.gross)} kg · ${fmt(it.c.m3, 2)} m³ · ${fmt(it.c.ldm, 2)} LDM`), `${S.total}: ${fmt(R.W)} kg · ${fmt(R.used, 2)} m`].join("\n");
   if (key === "cmr") return sheetText(R);
   if (key === "trip") { const tr = tripFor(R.dests.map(stop), dep); return [`ETD ${ORIGIN.name}: ${dt(new Date(dep.getTime() + TRIP.loadH * 3600e3))}`, ...tr.arrivals.map(a => `ETA ${a.s.name}: ${dt(new Date(dep.getTime() + a.h * 3600e3))}`)].join("\n"); }
-  if (key === "invoices") return R.items.map((it, i) => { const who = payer[it.p.id] || "sender", v = invoiceFor(it, who); return `${t("sim.inv.no")} ${String(i + 1).padStart(3, "0")} · ${who === "sender" ? it.p.cli : stop(it.p.dest).name + " Distribution"} · ${t("sim.inv.base")} ${fmt(v.base, 2)} € · ${v.rc ? t("sim.inv.rc") : `${t("sim.inv.vat")} ${v.vatRate} % ${fmt(v.vat, 2)} €`} · ${t("sim.inv.total")} ${fmt(v.total, 2)} €`; }).join("\n") + `\n${t("sim.trac", { o: ORIGIN.name, d: R.farStop ? R.farStop.name : "–", k: fmt(R.far), r: fmt(P.km, 2) })}: ${fmt(R.far * P.km, 2)} €`;
+  if (key === "invoices") return R.items.map((it, i) => { const who = payer[it.p.id] || "sender", v = invoiceFor(it, who); return `${t("sim.inv.no")} ${String(i + 1).padStart(3, "0")} · ${t("sheet.party")} · ${t("sim.inv.base")} ${fmt(v.base, 2)} € · ${v.rc ? t("sim.inv.rc") : `${t("sim.inv.vat")} ${v.vatRate} % ${fmt(v.vat, 2)} €`} · ${t("sim.inv.total")} ${fmt(v.total, 2)} €`; }).join("\n") + `\n${t("sim.trac", { o: ORIGIN.name, d: R.farStop ? R.farStop.name : "–", k: fmt(R.far), r: fmt(P.km, 2) })}: ${fmt(R.far * P.km, 2)} €`;
   if (key === "money") return `${t("sim.rev")}: ${fmt(R.revenue, 2)} € · ${t("sim.margin")}: ${fmt(R.margin, 2)} € (${fmt(R.pct, 1)} %) · ${t("sim.perKm")}: ${R.far ? fmt(R.revenue / R.far, 2) : "–"} €/km`;
   return "";
 }
