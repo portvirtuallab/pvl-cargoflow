@@ -223,7 +223,7 @@ window.CF_I18N.en = {
     tabs: { plan: "Load plan", trip: "Trip and ETA", money: "Economics", docs: "CMR data" },
     h1: "Consignments on board", h1hint: "Table order is loading order: the first row sits against the front wall, the last one by the doors. Drag rows or use ▲▼.",
     thClient: "Shipper / destination", thPal: "Pallets", thGross: "Gross kg", thChg: "Chargeable kg", thRule: "Rule", thPrice: "Freight €",
-    fCli: "Shipper", fDest: "Destination", fType: "Pallet type", fN: "No. of pallets", fH: "Height m", fM3: "Volume m3", fKg: "Gross weight kg", fStack: "Stackable", fGoods: "Goods", fAdd: "Add consignment", newCli: "New consignment", party: "[to be named]",
+    fCli: "Shipper", fDest: "Destination", fType: "Pallet type", fN: "No. of pallets", fH: "Height m", fM3: "Volume m3", fKg: "Gross weight kg", fStack: "Stackable", fGoods: "Goods", fAdd: "Add consignment", newCli: "New consignment",
     offerHint: "One worked example. Accept it to see how a consignment is written up, then book the rest yourself.",
     dropT: "What comes off at each stop", dropHint: "Everything booked to the same centre is unloaded there. The rest stays on the trailer.",
     dropCols: ["Stop", "Pallets", "Gross kg", "Volume m3", "Loading m"],
@@ -263,7 +263,7 @@ window.CF_I18N.en = {
     ["Printing paper, wrapped reams", "Pallets"], ["Upholstered furniture, wrapped", "Pieces"], ["Electronic components, cartons", "Cartons"],
     ["Household appliances, boxed", "Boxes"], ["Steel coils on skids", "Coils"], ["Fine clothing, garments in cartons", "Cartons"]
   ],
-  sheet: { title: "PVL CARGOFLOW · CMR / ERP DATA SHEET", carrier: "Carrier", route: "Route", veh: "Vehicle", sender: "Sender", consignee: "Consignee", taking: "Place of taking over", delivery: "Place of delivery", marks: "Packages", nature: "Nature of goods", gross: "Gross weight", volume: "Volume", chg: "Chargeable weight", freight: "Carriage charges", pos: "Position on trailer", eta: "ETA", total: "Totals", axles: "Axles" },
+  sheet: { title: "PVL CARGOFLOW · CMR / ERP DATA SHEET", party: "[to be named]", carrier: "Carrier", route: "Route", veh: "Vehicle", sender: "Sender", consignee: "Consignee", taking: "Place of taking over", delivery: "Place of delivery", marks: "Packages", nature: "Nature of goods", gross: "Gross weight", volume: "Volume", chg: "Chargeable weight", freight: "Carriage charges", pos: "Position on trailer", eta: "ETA", total: "Totals", axles: "Axles" },
 
   /* ---------------- missions ---------------- */
   mis: {
