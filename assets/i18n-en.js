@@ -227,7 +227,7 @@ window.CF_I18N.en = {
     offerHint: "One worked example. Accept it to see how a consignment is written up, then book the rest yourself.",
     dropT: "What comes off at each stop", dropHint: "Everything booked to the same centre is unloaded there. The rest stays on the trailer.",
     dropCols: ["Stop", "Pallets", "Gross kg", "Volume m3", "Loading m"],
-    dropAll: "Whole trailer", dropOne: "Everything is booked to one centre, so the whole trailer comes off there. Book a consignment to a second stop and the load has to be arranged in delivery order.",
+    dropAll: "All stops", dropOne: "Everything is booked to one centre, so the whole unit comes off there. Book a consignment to a second stop and the load has to be arranged in delivery order.",
     eur: "Euro pallet 1.2 × 0.8", ind: "ISO pallet 1.2 × 1.0",
     h2: "Load board", h2hint: "Last-minute offers on the same route. They fill the truck, but they also load the axles.", accept: "Accept and load", noOffers: "No offers left.",
     h3: "Load plan", h3hint: "Top and side view. The number on each block is its unloading stop.",
