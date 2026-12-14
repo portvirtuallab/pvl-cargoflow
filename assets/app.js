@@ -51,13 +51,13 @@ function loadRoute(i) {
     rates: (route.rates && route.rates[j] ? route.rates[j] : rateFor(+km, route.rateK || 1)).map(Number) }));
   resetCargo();
 }
-function mk(c, j, id, names) {
+function mk(c, j, id) {
   const last = STOPS.length - 1;
-  return { id, cli: (names && names[j]) || `Shipper ${id}`, dest: "S" + Math.min(c.s, last), g: c.g, tipo: c.tipo, n: c.n, h: c.h, kg: c.kg, ap: c.ap };
+  return { id, cli: goods(c.g)[0], dest: "S" + Math.min(c.s, last), g: c.g, tipo: c.tipo, n: c.n, h: c.h, kg: c.kg, ap: c.ap };
 }
 function resetCargo() {
-  load = D.cargo.map((c, j) => mk(c, j, j + 1, route.clients));
-  offers = D.offers.map((c, j) => mk(c, j, j + 7, route.offerClients));
+  load = D.cargo.map((c, j) => mk(c, j, j + 1));
+  offers = D.offers.map((c, j) => mk(c, j, j + 7));
   payer = {};
 }
 const stop = id => STOPS.find(s => s.id === id), stopIdx = id => STOPS.findIndex(s => s.id === id);
@@ -169,7 +169,7 @@ const MISSIONS = [
   { id: "margin", lvl: 3, type: "load", obj: { margin: 40, fits: 20, blocked: 20, axles: 20 }, g: "gc2" }
 ];
 const mdef = id => MISSIONS.find(m => m.id === id);
-const sample = i => mk(D.cargo[i], i, i + 1, route.clients);
+const sample = i => mk(D.cargo[i], i, i + 1);
 function quizItems(id) {
   const taut = fleetBy("tautliner"), L = t("mis.qLabels");
   const desc = p => `${esc(p.cli)} → ${esc(stop(p.dest).name)} · ${p.n} × ${esc(t(p.tipo === "EUR" ? "sim.eur" : "sim.ind"))} · ${fmt(p.h, 2)} m · ${fmt(p.kg)} kg/${PAL[p.tipo].label} · ${p.ap ? esc(t("sim.fStack")) : "—"}`;
@@ -746,7 +746,7 @@ function sheetText(R) {
   const eta = id => { const a = tr.arrivals.find(x => x.s.id === id); return a ? dt(new Date(dep.getTime() + a.h * 3600e3)) : "–"; };
   const out = [S.title, `${S.carrier}: ${D.company} · ${S.veh}: ${t("fleet." + R.eq.id)[0]}`, `${S.route}: ${ORIGIN.name} > ${R.dests.map(d => stop(d).name).join(" > ")}`, ""];
   R.items.forEach((it, i) => { const p = it.p, c = it.c, s = stop(p.dest), g = goods(p.g);
-    out.push(`${i + 1}. ${S.sender}: ${p.cli} · ${S.consignee}: ${s.name} Distribution`, `   ${S.taking}: ${ORIGIN.name} (${ORIGIN.cc}) · ${S.delivery}: ${s.name} (${s.cc}) · ${S.eta}: ${eta(s.id)}`,
+    out.push(`${i + 1}. ${S.sender}: ${S.party} · ${S.consignee}: ${S.party}`, `   ${S.taking}: ${ORIGIN.name} (${ORIGIN.cc}) · ${S.delivery}: ${s.name} (${s.cc}) · ${S.eta}: ${eta(s.id)}`,
       `   ${S.marks}: ${p.n} ${PAL[p.tipo].label} · ${S.nature}: ${g[0]}`, `   ${S.gross}: ${fmt(c.gross)} kg · ${S.volume}: ${fmt(c.m3, 2)} m³ · LDM ${fmt(c.ldm, 2)} · ${S.chg}: ${fmt(c.chg)} kg (${B[c.base].toLowerCase()})`,
       `   ${S.freight}: ${fmt(c.total, 2)} EUR · ${S.pos}: ${fmt(it.x0, 2)}–${fmt(it.x1, 2)} m`); });
   out.push("", `${S.total}: ${fmt(R.W)} kg · ${fmt(R.used, 2)} m · ${fmt(R.revenue, 2)} EUR`, `${S.axles}: ${R.axles.map(a => `${t("sim." + a.k)} ${fmt(a.v)} kg`).join(" · ")} · ${fmt(R.gvw)} kg`);
@@ -774,7 +774,7 @@ function renderMissions() {
 function erpData(key) {
   const R = plan(), S = t("sheet"), C = t("calc"), dep = depDate();
   if (key === "quote") return R.items.map(it => `${it.p.cli} → ${stop(it.p.dest).name}: ${C.chg} ${fmt(it.c.chg)} kg · ${fmt(it.c.rate, 2)} €/100 kg · ${C.netFreight} ${fmt(it.c.net, 2)} € · ${C.fuel} ${fmt(P.fuel, 1)} % ${fmt(it.c.fuel, 2)} € · ${C.total} ${fmt(it.c.total, 2)} €`).join("\n");
-  if (key === "parties") return [`${S.carrier}: ${D.company} (${ORIGIN.cc})`, ...R.items.map(it => `${S.sender}: ${it.p.cli} (${ORIGIN.cc}) · ${S.consignee}: ${stop(it.p.dest).name} Distribution (${stop(it.p.dest).cc})`)].join("\n");
+  if (key === "parties") return [`${S.carrier}: ${D.company} (${ORIGIN.cc})`, ...R.items.map(it => `${S.sender}: ${S.party} (${ORIGIN.cc}) · ${S.consignee}: ${S.party} (${stop(it.p.dest).cc})`)].join("\n");
   if (key === "goods") return [`${S.veh}: ${t("fleet." + R.eq.id)[0]}`, ...R.items.map(it => `${it.p.cli}: ${it.p.n} ${PAL[it.p.tipo].label} · ${goods(it.p.g)[0]} · ${fmt(it.c.gross)} kg · ${fmt(it.c.m3, 2)} m³ · ${fmt(it.c.ldm, 2)} LDM`), `${S.total}: ${fmt(R.W)} kg · ${fmt(R.used, 2)} m`].join("\n");
   if (key === "cmr") return sheetText(R);
   if (key === "trip") { const tr = tripFor(R.dests.map(stop), dep); return [`ETD ${ORIGIN.name}: ${dt(new Date(dep.getTime() + TRIP.loadH * 3600e3))}`, ...tr.arrivals.map(a => `ETA ${a.s.name}: ${dt(new Date(dep.getTime() + a.h * 3600e3))}`)].join("\n"); }
